@@ -1,5 +1,8 @@
 # Changelog
 
+- **call-prep 0.3.2** (29 November 2026). `check_prep.py` fails a page whose <html> or <body> sits inside an HTML
+  comment, which the browser shows as blank. The template's comments no longer contain a literal title tag, so a
+  find-and-replace on the title can no longer reach into the opening comment and swallow the page.
 - **persona-teardown 0.2.1** (23 November 2026). In Claude Code each persona agent runs with `model: "sonnet"`; the
   skill names a larger model only when the brief says why a walk needs it.
 - **gauntlet 0.8.2 and doc-gauntlet 0.7.1** (23 November 2026). Who may ask for a second review. The one second

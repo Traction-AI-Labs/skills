@@ -19,7 +19,8 @@ Fails a page when:
      outside the beats (the panel, a heading) points at a key for content; or a spoken line outside
      the beats ("Answer if asked") claims a send;
   5. a placeholder ({{ ... }}) is left in, an id is used twice (a Copy button would copy the
-     wrong text), or the page has no beats at all.
+     wrong text), or the page has no beats at all;
+  6. the page's <html> or <body> sits inside an HTML comment, so the browser shows a blank page.
 
 On a pass it prints the in-call send actions by beat, for the first lines of the chat handoff.
 Standard library only; stdlib html.parser, so it reads the page as the browser does.
@@ -201,6 +202,10 @@ def check(html):
     fails, sends = [], []
     if "{{" in html:
         fails.append("%d placeholder(s) left in ({{ ... }})" % html.count("{{"))
+    live = re.sub(r"<!--.*?(-->|\Z)", "", html, flags=re.S)
+    for tag in ("<html", "<body"):
+        if tag in html and tag not in live.lower():
+            fails.append("the page's %s> sits inside an HTML comment, so the browser shows a blank page; rebuild it from the template rather than editing its opening comment" % tag)
     t = Tree()
     t.feed(html)
     t.close()
