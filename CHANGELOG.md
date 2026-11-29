@@ -1,5 +1,7 @@
 # Changelog
 
+- **ruling-page 0.3.5** (29 November 2026). Pictures on a card are drawn large enough to read without opening them:
+  full width up to two a row, their own height up to 560px, uncropped. They still enlarge on click.
 - **persona-teardown 0.2.1** (23 November 2026). In Claude Code each persona agent runs with `model: "sonnet"`; the
   skill names a larger model only when the brief says why a walk needs it.
 - **gauntlet 0.8.2 and doc-gauntlet 0.7.1** (23 November 2026). Who may ask for a second review. The one second
