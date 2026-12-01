@@ -1,5 +1,7 @@
 # Changelog
 
+- **reading-page 0.3.3** (2 December 2026). An answer or explanation to a question the reader asked is not a
+  reading page: it stays in chat, in plain words, and becomes a page only when the reader asks for one.
 - **persona-teardown 0.2.1** (23 November 2026). In Claude Code each persona agent runs with `model: "sonnet"`; the
   skill names a larger model only when the brief says why a walk needs it.
 - **gauntlet 0.8.2 and doc-gauntlet 0.7.1** (23 November 2026). Who may ask for a second review. The one second

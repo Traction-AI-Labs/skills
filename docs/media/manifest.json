@@ -68,8 +68,8 @@
     }
   },
   "reading-page": {
-    "checked_at_version": "0.3.2",
-    "reason": "only the floor on inline code size changed (11px to 11.5px); at the picture's width code text is .8em of body, above both floors, so the picture is unchanged",
+    "checked_at_version": "0.3.3",
+    "reason": "only SKILL.md wording changed (when not to use a page); the picture's inputs are unchanged",
     "inputs": {
       "docs/examples/reading-page/flaky-test.md": "9ab7dc04873f95bb1002be515932d8fdf0f81a7cc5779c44dbd69f3f156fb367",
       "plugins/reading-page/skills/reading-page/scripts/build.py": "56554480361336557f6ccc1b8f44599e7c00b71cde9898e3176707618cedf286",
