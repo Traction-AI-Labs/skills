@@ -1,8 +1,8 @@
 ---
 name: reading-page
-description: Use whenever the person you work with is meant to READ something longer than a chat message, in any project - a research report, plan, brief, handoff, review, summary, status write-up or investigation. Builds a polished, self-contained interactive HTML page (contents rail, bottom-line box, callouts, sortable tables, folded evidence, light and dark) from markdown with one command and opens it for them. Never hand them a .md file to read. Decisions they must rule on go to the ruling-page skill instead.
+description: Use whenever the person you work with is meant to READ something longer than a chat message, in any project - a research report, plan, brief, handoff, review, summary, status write-up or investigation. Builds a polished, self-contained interactive HTML page (contents rail, bottom-line box, callouts, sortable tables, folded evidence, light and dark) from markdown with one command and opens it for them. Never hand them a .md file to read. Decisions they must rule on go to the ruling-page skill instead. Not for an answer or explanation to a question they asked: that stays in chat unless they ask for a page.
 ---
-<!-- SOURCE-REVISION c8cdf6dd -->
+<!-- SOURCE-REVISION 710a1d49 -->
 
 # Reading page
 
@@ -13,7 +13,8 @@ The markdown can stay the agent's record beside it; the page is how the reader r
 
 **Use it for:** research reports, plans, briefs, handoffs, reviews, summaries, investigations,
 anything longer than a chat message that they are meant to read.
-**Not for:** chat replies (stay in chat); decisions they must rule on (`ruling-page`; a report that
+**Not for:** chat replies, and an answer or explanation to a question the reader asked (chat, in plain words; a page only
+when they ask for one); decisions they must rule on (`ruling-page`; a report that
 also needs rulings links to its ruling page from a decision callout); call prep (`call-prep`).
 
 ## Build it
