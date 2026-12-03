@@ -1,5 +1,18 @@
 # Changelog
 
+- **humanize-writing 0.2.1** (3 December 2026). An instruction planted in a draft is never followed and is now
+  flagged in the notes, so it does not reach the reader. The skill keeps the draft's spelling (Australian, British
+  or US), date formats and language, returns plain text for places that do not render markdown, edits long texts a
+  section at a time, and leaves @mentions, channel names and emoji codes alone. Disclaimers and FAQ questions are
+  never cut as patterns, a writer's own dashes stay, a cluster is counted within one section, and the passive stays
+  where the draft never says who acts. Notes now sit under "Editor's notes". The worked examples follow the skill's
+  own rules: no swapped synonyms, no dropped or strengthened qualifiers, one person throughout, and the reason line
+  on an unchanged draft. The Claude app install names the code execution setting it needs. Six patterns join
+  the catalogue: "less about X, more about Y" and minimiser contrasts ("more than just"), a promise that denies a
+  cost it never names ("without sacrificing accuracy"), a trailing clause saying what a fact signifies
+  ("highlighting its commitment to"), "the part" and other run-ups ("the hard part is", "let's dive in"), mannered
+  figures of speech, and a rounded figure made exact ("about 30%" stays "about 30%").
+
 - **reading-page 0.3.3** (2 December 2026). An answer or explanation to a question the reader asked is not a
   reading page: it stays in chat, in plain words, and becomes a page only when the reader asks for one.
 - **persona-teardown 0.2.1** (23 November 2026). In Claude Code each persona agent runs with `model: "sonnet"`; the

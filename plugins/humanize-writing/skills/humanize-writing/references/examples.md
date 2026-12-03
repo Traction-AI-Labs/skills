@@ -26,9 +26,9 @@ Before:
 
 After:
 
-> Last month the Greenway team wrapped up the new kitchen garden at Riverside Primary, and the kids have already harvested their first lettuces.
+> Last month our Greenway team wrapped up the new kitchen garden at Riverside Primary, and the kids have already harvested their first lettuces.
 >
-> Kids are the best project managers: the Year 4 class drew the bed layout, and we built it almost exactly as drawn. Six raised beds now feed the school canteen once a week.
+> The Year 4 class drew the bed layout, and we built it almost exactly as drawn. Six raised beds now feed the school canteen once a week.
 >
 > Thanks to the Riverside P&C, who funded the timber and soil.
 
@@ -59,6 +59,7 @@ After:
 >
 > Thanks for your patience.
 >
+> Warm regards,
 > Dan
 
 ## Product page
@@ -79,7 +80,7 @@ After:
 
 > Tidybooks is a bookkeeping app for Australian sole traders.
 >
-> Snap a photo of a receipt and Tidybooks reads the amount, date and GST. It connects to all major Australian banks and matches transactions automatically. You can see your cash flow in real time, and your books are ready for tax time without a spreadsheet.
+> Snap a photo of any receipt and Tidybooks reads the amount, date and GST. It connects to all major Australian banks and matches transactions automatically. You can see your cash flow in real time, and your books are ready for tax time without a spreadsheet.
 >
 > Plans start at $12 a month. Try it free for 14 days.
 
@@ -108,13 +109,13 @@ After (the steps, headings, commands, figures and warning stay; the labels, emph
 
 > # How to restore the staging database
 >
-> This restores the staging database from a nightly backup.
+> These steps restore the staging database from a nightly backup.
 >
 > ## Steps
 >
 > 1. Check that no deploys are running on staging.
 > 2. Run `./scripts/restore.sh --env staging --date YYYY-MM-DD`.
-> 3. Wait for the script to print `Restore complete`. It usually takes about 10 minutes.
+> 3. Wait for the script to print `Restore complete`. It typically takes around 10 minutes.
 > 4. Run the smoke tests with `make smoke ENV=staging`.
 >
 > ## Notes
@@ -144,7 +145,7 @@ After:
 >
 > I'd like to apply for the Operations Coordinator role at Harbour Freight.
 >
-> At Coastline Removals I manage the booking schedule for a fleet of 14 trucks and coordinate around 30 drivers each week. I set up a shared job board that cut double bookings from roughly ten a month to one or two, and I handle customer complaints.
+> At Coastline Removals I manage the booking schedule for a fleet of 14 trucks and coordinate with around 30 drivers each week. I introduced a shared job board that reduced double bookings from roughly ten a month to one or two, and I handle customer complaints.
 >
 > I'd welcome the chance to talk about the role.
 >
@@ -153,7 +154,7 @@ After:
 > Kind regards,
 > Jess Morgan
 
-Notes:
+Editor's notes:
 
 - The letter would be stronger with a line on why Harbour Freight in particular; the draft does not say.
 
@@ -163,4 +164,8 @@ Before:
 
 > Hi Jordan, the invoice for September is attached. It's $4,180, due on 15 October. Shout if anything looks off.
 
-After: unchanged, with the note "Already reads cleanly; unchanged."
+After: the draft returned in full, unchanged, then:
+
+> Editor's notes:
+>
+> - Already reads cleanly; unchanged. Every sentence carries a fact or the ask.

@@ -44,7 +44,7 @@ Start with ruling-page and reading-page: neither needs a key or an account. ruli
 - [**gauntlet**](#gauntlet) 0.8.2: Reviews a committed code change with two models at once. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the diff, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
 - [**doc-gauntlet**](#doc-gauntlet) 0.7.1: Reviews a plan or spec before you build from it. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the document, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
 - [**persona-teardown**](#persona-teardown) 0.2.1: Walks your prototype as three to five cold personas in a real browser. Needs agent-browser. The screens it walks go to the model company of your own session.
-- [**humanize-writing**](#humanize-writing) 0.2.0: Rewrites a draft so it reads like a person wrote it, adding nothing. Nothing to install.
+- [**humanize-writing**](#humanize-writing) 0.2.1: Rewrites a draft so it reads like a person wrote it, adding nothing. Nothing to install.
 - [**go-deeper**](#go-deeper) 0.1.0: Rewrites a task to ask for what a top professional in the field would do. Nothing to install.
 <!-- plugins:list:end -->
 
@@ -313,6 +313,7 @@ Rewrites a draft so it reads like a person wrote it, adding nothing.
 >
 > Thanks for your patience.
 >
+> Warm regards,
 > Dan
 
 **What you get:** The draft back in full with the template phrases cut and each point said once in the writer's voice; every date, figure and ask kept. It returns a clean draft unchanged.
@@ -330,7 +331,7 @@ Rewrites a draft so it reads like a person wrote it, adding nothing.
 **Runs in:** Claude Code, the Claude app, Codex  
 **Needs:** Nothing to install.
 
-Version 0.2.0 · [Plugin README](plugins/humanize-writing/README.md) · [Changelog](CHANGELOG.md)
+Version 0.2.1 · [Plugin README](plugins/humanize-writing/README.md) · [Changelog](CHANGELOG.md)
 
 ### go-deeper
 
@@ -415,9 +416,9 @@ Clone the repo. From `plugins/gauntlet` or `plugins/doc-gauntlet`, follow that d
 ## Latest changes
 
 <!-- changes:latest:start -->
+- **humanize-writing 0.2.1** (3 December 2026)
 - **reading-page 0.3.3** (2 December 2026)
 - **persona-teardown 0.2.1** (23 November 2026)
-- **gauntlet 0.8.2 and doc-gauntlet 0.7.1** (23 November 2026)
 
 Full history: [CHANGELOG.md](CHANGELOG.md)
 <!-- changes:latest:end -->
