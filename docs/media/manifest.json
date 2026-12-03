@@ -36,8 +36,8 @@
     }
   },
   "doc-gauntlet": {
-    "checked_at_version": "0.7.1",
-    "reason": "0.7.1 changes who may ask for a second review, in SKILL.md and two runner messages the session never prints; the picture shows one round",
+    "checked_at_version": "0.7.2",
+    "reason": "0.7.2 changes only the skill's text on when the pair starts; the runner and the round output the picture shows are unchanged",
     "inputs": {
       "docs/examples/doc-gauntlet/session.txt": "9f2ea1cce0a53102cea70f832850f302d66ed9a9a1bfc310fcad5dbf6d781e35",
       "scripts/media/terminal.html": "96f2657a651860516588a88899bcf135ed23e92dcc414e85e425e344e25ffac0",
