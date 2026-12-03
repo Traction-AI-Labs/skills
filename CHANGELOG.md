@@ -1,5 +1,10 @@
 # Changelog
 
+- **doc-gauntlet 0.7.2** (4 December 2026). The adversarial pair starts in the same step as breadth's first wave:
+  its prompts are fixed at `prepare` and carry no breadth findings, so nothing in it waits on breadth. The skill now
+  also says what the runner already does: `--pair-only` without `--prior-findings` is refused,
+  `GAUNTLET_PROVIDER_TIMEOUT_SECONDS` or `DOC_GAUNTLET_PROVIDER_TIMEOUT_SECONDS` overrides every engine's bound at
+  `run-cli` time, and a Grok leg that failed for lack of usage is not retried. No runner behaviour changes.
 - **reading-page 0.3.3** (2 December 2026). An answer or explanation to a question the reader asked is not a
   reading page: it stays in chat, in plain words, and becomes a page only when the reader asks for one.
 - **persona-teardown 0.2.1** (23 November 2026). In Claude Code each persona agent runs with `model: "sonnet"`; the
