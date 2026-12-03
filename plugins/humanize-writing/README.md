@@ -28,9 +28,12 @@ It edits for a human reader. It does not aim to beat AI detectors and makes no c
 1. Get `Humanize writing by Traction Studio.zip`. If someone has sent it to you, skip to step 2. To
    build it from this repository, run `bash scripts/build-zip.sh humanize-writing` from the
    repository root; it lands in `plugins/humanize-writing/dist/`.
-2. In the Claude app, open **Customize**, then **Skills**, upload the zip and check it is switched on.
+2. In the Claude app, check that **Code execution and file creation** is on in **Settings**, then open
+   **Customize**, then **Skills**, upload the zip and check it is switched on. On a Team or Enterprise plan an
+   admin may need to allow skill uploads first.
 
-**Codex:** copy `plugins/humanize-writing/skills/humanize-writing` to `~/.codex/skills/humanize-writing`.
+**Codex:** copy `plugins/humanize-writing/skills/humanize-writing` to `~/.codex/skills/humanize-writing`, or unzip
+the Claude app zip into `~/.codex/skills/`.
 
 ## Use
 

@@ -42,7 +42,7 @@ A sentence can carry no template and still read as nobody's.
 
 | Pattern | Looks like | Fix |
 |---|---|---|
-| Hidden actor | "The system will be moved on Saturday", "Edits should be avoided during this window" | Name who acts: "We'll move your system on Saturday", "Please don't make edits then" |
+| Hidden actor | In a note from the IT provider about its own work: "The system will be moved on Saturday", "Edits should be avoided during this window" | Name who acts where the draft says or plainly implies it: "We'll move your system on Saturday", "Please don't make edits then". Where it does not, keep the passive |
 | Notice-board register | "Please be advised", "Kindly note", "Please ensure that the team is informed" | Say it directly, or ask: "Could you let the team know?" |
 | Said twice | A point restated as a summary or a "this means" a sentence later | Keep the clearer one |
 | Formal distance | "Patients will continue to be able to book via telephone" in a note to a practice manager the writer knows | The words the writer would use with this reader: "Patients can still book by phone" |
@@ -79,7 +79,7 @@ Word choice is the weakest signal, and the list goes out of date with every mode
 
 delve, tapestry, landscape (figurative), leverage (as a verb), seamless, robust, elevate, empower, foster, unlock, streamline, navigate (figurative), multifaceted, pivotal, game-changer, testament.
 
-Dashes: some models still lean on the em dash. Replace it with what the sentence needs (a comma, a colon, brackets or a full stop), and vary the choice. A text where every dash became a full stop reads as edited by a model too.
+Dashes: some models still lean on the em dash. Where dashes cluster in model output, replace them with what each sentence needs (a comma, a colon, brackets or a full stop), and vary the choice. A dash that is the writer's own, or the house style, stays. A text where every dash became a full stop reads as edited by a model too.
 
 ## Edits that read as AI themselves
 
