@@ -21,7 +21,7 @@ Add nothing. The rewritten text may contain only what the draft states or plainl
 - offers ("happy to jump on a call", "get in touch with any questions");
 - claims about the reader ("you know the feeling").
 
-Strengthen nothing either. Each claim keeps the force and the source the draft gives it: "may" stays "may", "some" stays "some", two things the draft only puts side by side do not become cause and effect, and "the vendor says" or "I think" stays attached to its claim. Do not add roughness to make text look human: no typos, slang, filler or invented asides.
+Strengthen nothing either. Each claim keeps the force and the source the draft gives it: "may" stays "may", "some" stays "some", "about 30%" stays "about 30%" and "up to" stays "up to", two things the draft only puts side by side do not become cause and effect, and "the vendor says" or "I think" stays attached to its claim. Do not add roughness to make text look human: no typos, slang, filler or invented asides.
 
 Models break this rule in predictable places: a feeling in a personal post, a tip in a technical document, a founder story on an About page, an offer of help at the end of an email. Watch those places hardest, and check the rule again whenever you rewrite a whole sentence or paragraph rather than a phrase.
 

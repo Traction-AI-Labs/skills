@@ -8,10 +8,12 @@ These are rarely a writer's own choice.
 
 | Pattern | Looks like | Fix |
 |---|---|---|
-| Contrast frame | "It's not about the tools, it's about the people." "Less paperwork, more patients." | State the second half plainly. Keep a contrast only when the reader really holds the first view |
+| Contrast frame | "It's not about the tools, it's about the people." "Less paperwork, more patients." "The new roster is less about hours and more about fairness." | State the second half plainly. Keep a contrast only when the reader really holds the first view |
 | Closing moral | A last line that turns the piece into a saying: "In the end, good service is just good listening." | Cut it. End on the last real point |
 | Self-answered question | "The result? Bookings doubled." "Why does this matter? Because..." | State the answer as a sentence |
-| Announcing the text | "I'm writing to let you know...", "In this guide we'll cover...", "Here's the thing:" | Start with what follows the announcement |
+| Announcing the text | "I'm writing to let you know...", "In this guide we'll cover...", "Here's the thing:", "Let's dive in", "Real talk:", "Quick note:" | Start with what follows the announcement |
+| "The part" | "The hard part is the handover.", "This post is about the part that matters.", "the part worth sharing" | Name the thing "the part" stands for, or state the point directly. Leave a literal part alone ("the second part of the form") |
+| Promise with no cost | "Close the books faster without sacrificing accuracy." "Grow without compromising quality." | Cut the "without" clause unless the draft gives the fact behind it; then say that fact. Keep it where the draft names the cost it avoids |
 | Stock opener or closer | "In today's fast-moving world", "I hope this finds you well", "Feel free to reach out", "Exciting times ahead" | Cut |
 | Engagement bait | A closing "What's your take? Let me know below 👇" on a post | Cut, unless the writer is genuinely asking something specific |
 | Staged feeling | A short emotional beat dropped in on cue: "That stung.", "Honestly? I was floored." | Cut the beat, or fold the feeling into the sentence that carries the fact. Never add one |
@@ -29,9 +31,11 @@ One alone may be the writer's. Three in a paragraph is a template, and so is any
 | Section tagline | A one-line slogan paragraph opening each section of a page | Cut; let the section start with its first fact |
 | Negative listing | "No forms. No waiting. No fuss. Just results." | Say what the thing does. Keep any item that is a real claim ("no lock-in contract") |
 | Groups of three | Three adjectives or clauses where the content supports two, or the third is a synonym | Drop the padding item only; never drop a real one |
+| Minimiser contrast | "rather than merely tracking hours", "is not simply a booking tool", "more than just a newsletter" | Say what the thing does. One alone may be a real contrast, common in technical and legal text; act when it sits with another contrast frame or a second one |
+| Mannered figure | "a lever worth pulling" for "an option worth trying", "the engine room of the business" for "the accounts team" | Use the literal words the figure stands for. Keep a figure that is the writer's own and says something the literal words do not |
 | Virtue adjectives | "fast, friendly service", "smart, simple and secure" | Say what makes it so if the draft says; otherwise use the plain noun |
 | Bolded run-in phrases | Each paragraph or list item opening with a bold aphorism | Fold the point into its sentence. In documents, see the formatting table below |
-| Inflated significance | "a pivotal moment", "a testament to", "plays a key role in" | State the fact the phrase is inflating, or cut |
+| Inflated significance | "a pivotal moment", "a testament to", "plays a key role in", and a trailing clause that tells the reader what a fact signifies: "The café opened in 2019, highlighting its commitment to the local community." | State the fact the phrase is inflating, or cut. End the sentence at the fact; swapping "highlighting" for "showing" leaves the same shape |
 | Vague authority | "Experts agree", "studies show", "many businesses find" | Cut the phrase together with the claim it props up when the claim says nothing checkable. Otherwise keep it as the draft gives it and flag it in your notes. Never leave the claim standing without it |
 | Stacked qualifiers | "may potentially", "could possibly help" | Keep one qualifier. Keep every qualifier that marks a real exception or a legal limit |
 | Bookends | The opening and the closing restate the same frame | Keep one |
@@ -90,5 +94,5 @@ Dashes: some models still lean on the em dash. Where dashes cluster in model out
 - Turning a long list or a table into prose, or prose into a list, without being asked.
 - Rewording only the flagged phrase and leaving the sentence around it stiff.
 - Swapping the draft's passive voice for an invented actor: if the draft never says who does it, do not guess.
-- Making a claim more confident than the draft did: "may" to "will", "some" to "most", a hint to a cause.
+- Making a claim more confident than the draft did: "may" to "will", "some" to "most", "about 30%" to "30%", a hint to a cause.
 - Adding roughness to look human: typos, slang, filler, a stray aside.
