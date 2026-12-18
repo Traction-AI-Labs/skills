@@ -232,6 +232,7 @@ env PATH="$TMP/bin:$PATH" REAL_TIMEOUT="$REAL_TIMEOUT" FAKE_CLAUDE_TIMEOUT="$TMP
 wait_for_leg "$RUN4" adversarial-codex
 grep -Fq -- '--ignore-user-config --strict-config' "$TMP/codex.args"
 grep -Fq -- '--sandbox read-only --ephemeral' "$TMP/codex.args"
+grep -Fq -- 'approval_policy="never"' "$TMP/codex.args"
 grep -Fq -- 'model_reasoning_effort=high -m fixture' "$TMP/codex.args"
 grep -Fq -- '--output-schema' "$TMP/codex.args"
 test "$(cat "$TMP/codex.timeout")" = 29

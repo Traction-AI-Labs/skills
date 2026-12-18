@@ -948,7 +948,7 @@ run_cli_provider() {
       [[ ! -d "$grok_home/sessions" ]] || cp -R "$grok_home/sessions" "$attempt.sessions"
       ;;
     *)
-      (unset GAUNTLET_DIR GAUNTLET_WORKER_ENV_FILE; timeout "$timeout_seconds" codex exec --json --ignore-user-config --strict-config -C "$provider_cwd" --add-dir "$REPO" --skip-git-repo-check --sandbox read-only --ephemeral -c project_doc_max_bytes=0 -c 'project_doc_fallback_filenames=[]' -c "model_reasoning_effort=$(config_value effort)" -m "$model" --output-schema "$schema" --output-last-message "$raw" - < "$prompt" > "$transcript" 2> "$stderr") || rc=$?
+      (unset GAUNTLET_DIR GAUNTLET_WORKER_ENV_FILE; timeout "$timeout_seconds" codex exec --json --ignore-user-config --strict-config -C "$provider_cwd" --add-dir "$REPO" --skip-git-repo-check --sandbox read-only --ephemeral -c approval_policy='"never"' -c project_doc_max_bytes=0 -c 'project_doc_fallback_filenames=[]' -c "model_reasoning_effort=$(config_value effort)" -m "$model" --output-schema "$schema" --output-last-message "$raw" - < "$prompt" > "$transcript" 2> "$stderr") || rc=$?
       ;;
   esac
   rm -rf -- "$provider_cwd"
