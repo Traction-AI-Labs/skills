@@ -239,7 +239,7 @@ grep -Fq -- '--sandbox read-only' "$TMP/codex.args"
 grep -Fq -- '--ephemeral' "$TMP/codex.args"
 grep -Fq -- 'exec --json' "$TMP/codex.args"
 grep -Fq -- 'project_doc_max_bytes=0' "$TMP/codex.args"
-grep -Fq -- 'approval_policy="never"' "$TMP/codex.args"
+grep -Eq -- '(^| )-c approval_policy="never"( |$)' "$TMP/codex.args"
 grep -Fq -- 'project_doc_fallback_filenames=[]' "$TMP/codex.args"
 grep -Fq -- '--output-schema' "$TMP/codex.args"
 # Environment overrides of --timeout-seconds, as in doc-gauntlet.sh: per engine, then generic.
