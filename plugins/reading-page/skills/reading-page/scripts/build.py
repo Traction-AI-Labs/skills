@@ -498,11 +498,12 @@ def render_blocks(blocks, env, used, lead_first=False, lead_label="Bottom line")
 STATES = ("live", "reference", "replaced", "partly-replaced")
 # A live page must ask something: refuse when what_you_do OPENS with a whole clause saying nothing is asked
 # ("Nothing asked of you.", "No actions required.", "None"), never on a real ask that starts with such a word
-# ("None of the options meets the target; pick one", "Nothing is approved yet; approve it today").
+# ("None of the options meets the target; pick one", "Nothing is approved yet; approve it today",
+# "No response: escalate to legal by Friday.").
 NOTHING_ASKED = re.compile(
-    r"\s*(?:nothing|none|no\s+(?:actions?|asks?|repl(?:y|ies)|responses?|input))"
-    r"(?:\s+(?:is|are|needed|required|wanted|asked|to\s+do|today|now|of\s+you|from\s+you|for\s+you))*"
-    r"\s*(?:[.;:!]|$)",
+    r"\s*(?:nothing|none|no\s+(?:actions?|asks?|repl(?:y|ies)|responses?|inputs?))"
+    r"(?:\s+(?:is|are|needed|required|wanted|asked|to\s+do|today|now|for\s+now|at\s+all|at\s+this\s+time|of\s+you|from\s+you|for\s+you))*"
+    r"(?:\s*(?:[.;!,]|[\u2013\u2014]|\s+-\s+|$)|:\s*$)",
     re.I,
 )
 GLYPH = {"live": "!", "reference": "\u2713", "replaced": "\u21aa", "partly-replaced": "\u21aa"}
