@@ -1,5 +1,8 @@
 # Changelog
 
+- **reading-page 0.3.4** (20 December 2026). `scripts/build.py` now refuses `status: live` when `what_you_do` opens
+  with a clause saying nothing is asked (such as "Nothing asked of you.", "No action needed." or "None"), directing the
+  author to `status: reference` instead. Real asks that begin with those words still build. New unit tests cover both.
 - **doc-gauntlet 0.7.2** (4 December 2026). The adversarial pair starts in the same step as breadth's first wave:
   its prompts are fixed at `prepare` and carry no breadth findings, so nothing in it waits on breadth. The skill now
   also says what the runner already does: `--pair-only` without `--prior-findings` is refused,
