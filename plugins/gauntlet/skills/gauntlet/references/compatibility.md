@@ -6,7 +6,7 @@
 | Claude Code | one fresh read-only agent with one bounded final-result/status primitive | CLI for the other prepared engine |
 | Other hosts | none | both prepared CLIs |
 
-The Codex leg defaults to `gpt-6.1-sol` and needs Codex CLI 0.159.3 or later; older CLIs reject that model on a ChatGPT account. `--codex-model` picks another.
+The Codex leg defaults to `gpt-6.2-sol` and needs Codex CLI 0.159.3 or later; older CLIs reject that model on a ChatGPT account. `--codex-model` picks another.
 
 Native receives `<run>/prompts/<engine>-native.md`; CLI receives `<run>/prompts/<engine>-cli.md`. Read the matching model and effort from `rows.json`. Native replaces only the matching engine's CLI row.
 

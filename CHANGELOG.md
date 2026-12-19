@@ -1,5 +1,8 @@
 # Changelog
 
+- **gauntlet 0.8.3 and doc-gauntlet 0.7.3** (20 December 2026). The Codex leg now defaults to `gpt-6.2-sol` across
+  all profiles (`--codex-model` still overrides it). Updated compatibility notes, prerequisites, and default-model
+  tests. No prompt text changes.
 - **reading-page 0.3.4** (20 December 2026). `scripts/build.py` now refuses `status: live` when `what_you_do` opens
   with a clause saying nothing is asked (such as "Nothing asked of you.", "No action needed." or "None"), directing the
   author to `status: reference` instead. Real asks that begin with those words still build. New unit tests cover both.
