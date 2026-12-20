@@ -99,10 +99,21 @@ cat > "$TMP/codex.txt" <<EOF
 {"engine":"codex","model":"fixture","transport":"codex-cli","scope_sha":"$head","scope_digest":"$digest","verdict":"CONVERGED","findings":[]}
 EOF
 DOC_GAUNTLET_DIR="$RUN" "$RUNNER" ingest --engine codex --transport codex-cli --text "$TMP/codex.txt"
+cp "$TMP/codex.txt" "$RUN/raw-adversarial-codex.txt"
 DOC_GAUNTLET_DIR="$RUN" "$RUNNER" collect > "$TMP/collect.out"
 grep -Fx 'ADVERSARIAL: CONVERGED' "$TMP/collect.out"
 ! grep -Fxq 'GAUNTLET: CONVERGED' "$TMP/collect.out"
 grep -Fq 'Contradictory requirement' "$TMP/collect.out"
+doc_archive="$(sed -n 's/^ARCHIVE: //p' "$TMP/collect.out")"
+if command -v zstd >/dev/null 2>&1; then
+  test -f "$doc_archive/raw/raw-adversarial-codex.txt.zst"
+  test ! -e "$doc_archive/raw/raw-adversarial-codex.txt"
+  zstd -tq "$doc_archive/raw/raw-adversarial-codex.txt.zst"
+  raw_data="$(zstdcat "$doc_archive/raw/raw-adversarial-codex.txt.zst")"
+  grep -Fq '"verdict":"CONVERGED"' <<< "$raw_data"
+else
+  test -f "$doc_archive/raw/raw-adversarial-codex.txt"
+fi
 
 RUN2="$TMP/run2"
 DOC_GAUNTLET_REPO="$REPO" DOC_GAUNTLET_DIR="$RUN2" "$RUNNER" prepare --authorize-provider --doc docs/plan.md --type plan --claude-model fixture --codex-model fixture >/dev/null

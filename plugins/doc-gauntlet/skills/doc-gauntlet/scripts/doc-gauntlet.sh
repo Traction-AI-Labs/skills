@@ -980,6 +980,17 @@ PY
   rm -rf -- "$tmp"; mkdir "$tmp"; chmod 700 "$tmp"; mkdir "$tmp/raw"
   for item in results failures scope; do if [[ -d "$dir/$item" ]]; then cp -R "$dir/$item" "$tmp/$item"; fi; done
   for item in "$dir"/raw-*.txt; do if [[ -f "$item" ]]; then cp "$item" "$tmp/raw/"; fi; done
+  if [[ -d "$tmp/raw" ]] && command -v zstd >/dev/null 2>&1; then
+    local rf ztmp
+    while IFS= read -r -d '' rf; do
+      ztmp="$(mktemp "${rf}.zst.XXXXXX")" || continue
+      if zstd -q -f -3 "$rf" -o "$ztmp" && zstd -tq "$ztmp" && mv -- "$ztmp" "$rf.zst"; then
+        rm -f -- "$rf"
+      else
+        rm -f -- "$ztmp"
+      fi
+    done < <(find "$tmp/raw" -type f -print0)
+  fi
   for item in rows.json repository.path head.commit scope.digest source-document.path; do if [[ -f "$dir/$item" ]]; then cp "$dir/$item" "$tmp/$item"; fi; done
   chmod -R go-rwx "$tmp"
   : > "$tmp/.complete"
@@ -1050,16 +1061,19 @@ collect() {
   local dir; dir="$(workdir)"; scope_ok "$dir"
   with_lifecycle_lock "$dir" collect_locked "$dir"
 }
+clean_locked() {
+  local dir="$1" target kind name leg running=()
+  while IFS= read -r target; do
+    kind="${target%%:*}"; name="${target#*:}"; leg="$kind-$name"; [[ -f "$dir/completion/$leg.done" ]] || running+=("$name")
+  done < <(prepared_targets "$dir")
+  [[ -z "${running[*]-}" ]] || fail "refusing to clean while legs are running: ${running[*]}; wait for their sentinels or rerun clean --force"
+  rm -rf -- "$dir"
+}
 clean() {
-  local force=false dir target kind name leg running=()
+  local force=false dir
   while [[ $# -gt 0 ]]; do case "$1" in --force) force=true; shift;; *) fail "unknown clean argument: $1";; esac; done
   dir="$(workdir)"
-  if [[ "$force" != true ]]; then
-    while IFS= read -r target; do
-      kind="${target%%:*}"; name="${target#*:}"; leg="$kind-$name"; [[ -f "$dir/completion/$leg.done" ]] || running+=("$name")
-    done < <(prepared_targets "$dir")
-    [[ -z "${running[*]-}" ]] || fail "refusing to clean while legs are running: ${running[*]}; wait for their sentinels or rerun clean --force"
-  fi
-  rm -rf -- "$dir"
+  if [[ "$force" == true ]]; then rm -rf -- "$dir"; return; fi
+  with_lifecycle_lock "$dir" clean_locked "$dir"
 }
 case "$cmd" in prepare) prepare "$@";; run-cli) run_cli "$@";; run-cli-worker) run_cli_worker "$@";; ingest) ingest "$@";; collect) collect;; clean) clean "$@";; -h|--help|help|'') usage;; *) usage >&2; exit 2;; esac

@@ -116,8 +116,79 @@ test -f "$archive/results/codex.json"
 test -f "$archive/rows.json"
 test -f "$archive/scope/head"
 test -f "$archive/.complete"
-compgen -G "$archive/raw/claude-cli-*.transcript.jsonl" > /dev/null
+if command -v zstd >/dev/null 2>&1; then
+  compgen -G "$archive/raw/claude-cli-*.transcript.jsonl.zst" > /dev/null
+  test -f "$archive/raw/codex-native.txt.zst"
+  test ! -e "$archive/raw/codex-native.txt"
+  zstd -tq "$archive/raw/codex-native.txt.zst"
+  cmp -s "$run/raw/codex-native.txt" <(zstdcat "$archive/raw/codex-native.txt.zst")
+  # Real zstd with pre-existing X.zst collision and already-compressed formats: preserved untouched.
+  printf 'pre-existing-zst\n' > "$run/raw/pre.txt.zst"
+  printf 'plain-sibling\n' > "$run/raw/pre.txt"
+  printf 'gz-bytes\n' > "$run/raw/already.log.gz"
+  printf 'xz-bytes\n' > "$run/raw/already.log.xz"
+  printf 'bz2-bytes\n' > "$run/raw/already.log.bz2"
+  mv "$archive" "$archive.ok"
+  GAUNTLET_DIR="$run" bash "$RUNNER" collect > "$TMP/coll.out"
+  test -f "$archive/raw/pre.txt"
+  test -f "$archive/raw/pre.txt.zst"
+  cmp -s "$run/raw/pre.txt.zst" "$archive/raw/pre.txt.zst"
+  for ext in gz xz bz2; do
+    test -f "$archive/raw/already.log.$ext"
+    test ! -e "$archive/raw/already.log.$ext.zst"
+    cmp -s "$run/raw/already.log.$ext" "$archive/raw/already.log.$ext"
+  done
+  rm -f "$run/raw/pre.txt" "$run/raw/pre.txt.zst" "$run/raw/already.log.gz" "$run/raw/already.log.xz" "$run/raw/already.log.bz2"
+  rm -rf "$archive" && mv "$archive.ok" "$archive"
+else
+  compgen -G "$archive/raw/claude-cli-*.transcript.jsonl" > /dev/null
+  test -f "$archive/raw/codex-native.txt"
+fi
+# Deterministic fallback tests (run regardless of host zstd): compression error, verification rejection, and absent zstd.
+mv "$archive" "$archive.ok"
+mkdir -p "$TMP/bin-failzstd"
+cat > "$TMP/bin-failzstd/zstd" <<'ZEOF'
+#!/usr/bin/env bash
+out=""
+for ((i=1;i<=$#;i++)); do [[ "${!i}" == "-o" ]] && { j=$((i+1)); out="${!j}"; }; done
+[[ -n "$out" ]] && printf 'partial' > "$out"
+exit 1
+ZEOF
+chmod +x "$TMP/bin-failzstd/zstd"
+PATH="$TMP/bin-failzstd:$PATH" GAUNTLET_DIR="$run" bash "$RUNNER" collect > "$TMP/failzstd.out"
 test -f "$archive/raw/codex-native.txt"
+test ! -e "$archive/raw/codex-native.txt.zst"
+test -z "$(find "$archive/raw" -name '*.zst.*' -print -quit)"
+cmp -s "$run/raw/codex-native.txt" "$archive/raw/codex-native.txt"
+# Compressor exits 0 with invalid output; integrity check (-tq) rejects it and preserves the original.
+mkdir -p "$TMP/bin-badverify"
+cat > "$TMP/bin-badverify/zstd" <<'ZEOF'
+#!/usr/bin/env bash
+for a in "$@"; do [[ "$a" == "-tq" ]] && exit 1; done
+out=""
+for ((i=1;i<=$#;i++)); do [[ "${!i}" == "-o" ]] && { j=$((i+1)); out="${!j}"; }; done
+[[ -n "$out" ]] && printf 'corrupt-zst' > "$out"
+exit 0
+ZEOF
+chmod +x "$TMP/bin-badverify/zstd"
+rm -rf "$archive"
+PATH="$TMP/bin-badverify:$PATH" GAUNTLET_DIR="$run" bash "$RUNNER" collect > "$TMP/badverify.out"
+test -f "$archive/raw/codex-native.txt"
+test ! -e "$archive/raw/codex-native.txt.zst"
+test -z "$(find "$archive/raw" -name '*.zst.*' -print -quit)"
+cmp -s "$run/raw/codex-native.txt" "$archive/raw/codex-native.txt"
+# Controlled PATH without zstd: plain files survive intact.
+mkdir -p "$TMP/bin-nozstd"
+for tool in basename bash cat chmod cp date dirname find git grep head mkdir mktemp mv printf python3 rm rmdir sed tr wc; do
+  tpath="$(command -v "$tool" 2>/dev/null || true)"
+  [[ -n "$tpath" ]] && ln -sf "$tpath" "$TMP/bin-nozstd/$tool"
+done
+rm -rf "$archive"
+PATH="$TMP/bin-nozstd" GAUNTLET_DIR="$run" bash "$RUNNER" collect > "$TMP/nozstd.out"
+test -f "$archive/raw/codex-native.txt"
+test ! -e "$archive/raw/codex-native.txt.zst"
+cmp -s "$run/raw/codex-native.txt" "$archive/raw/codex-native.txt"
+rm -rf "$archive" && mv "$archive.ok" "$archive"
 test ! -e "$archive/scope/diff.patch"
 GAUNTLET_DIR="$run" bash "$RUNNER" collect > "$TMP/final-again.out"
 [[ "$(sed -n 's/^ARCHIVE: //p' "$TMP/final-again.out")" == "$archive" ]]
