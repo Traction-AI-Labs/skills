@@ -1,5 +1,9 @@
 # Changelog
 
+- **gauntlet 0.8.4 and doc-gauntlet 0.7.4** (21 December 2026). Archived `raw/` transcripts and diagnostics are now
+  compressed in place with `zstd` (keeping `legs.jsonl` plain, verifying each `.zst` before removing the original, and
+  falling back cleanly to uncompressed files when `zstd` is unavailable or fails). No prompt text or skill wording
+  changes.
 - **gauntlet 0.8.3 and doc-gauntlet 0.7.3** (20 December 2026). The Codex leg now defaults to `gpt-6.2-sol` across
   all profiles (`--codex-model` still overrides it). Updated compatibility notes, prerequisites, and default-model
   tests. No prompt text changes.

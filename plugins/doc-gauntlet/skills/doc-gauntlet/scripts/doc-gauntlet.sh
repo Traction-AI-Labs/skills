@@ -980,6 +980,19 @@ PY
   rm -rf -- "$tmp"; mkdir "$tmp"; chmod 700 "$tmp"; mkdir "$tmp/raw"
   for item in results failures scope; do if [[ -d "$dir/$item" ]]; then cp -R "$dir/$item" "$tmp/$item"; fi; done
   for item in "$dir"/raw-*.txt; do if [[ -f "$item" ]]; then cp "$item" "$tmp/raw/"; fi; done
+  if [[ -d "$tmp/raw" ]] && command -v zstd >/dev/null 2>&1; then
+    local rf ztmp
+    while IFS= read -r -d '' rf; do
+      [[ "$rf" == *.zst || "$rf" == *.gz || "$rf" == *.xz || "$rf" == *.bz2 ]] && continue
+      [[ ! -e "$rf.zst" && ! -L "$rf.zst" ]] || continue
+      ztmp="$(mktemp "${rf}.zst.XXXXXX")" || continue
+      if zstd -q -f -3 "$rf" -o "$ztmp" && zstd -tq "$ztmp" && mv -- "$ztmp" "$rf.zst"; then
+        rm -f -- "$rf"
+      else
+        rm -f -- "$ztmp"
+      fi
+    done < <(find "$tmp/raw" -type f -print0)
+  fi
   for item in rows.json repository.path head.commit scope.digest source-document.path; do if [[ -f "$dir/$item" ]]; then cp "$dir/$item" "$tmp/$item"; fi; done
   chmod -R go-rwx "$tmp"
   : > "$tmp/.complete"

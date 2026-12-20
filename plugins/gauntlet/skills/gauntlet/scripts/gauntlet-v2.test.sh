@@ -258,17 +258,32 @@ GAUNTLET_REPO="$TMP/repo" GAUNTLET_DIR="$TMP/cli-run" bash "$RUNNER" collect > "
 grep -Fx 'GAUNTLET: APPROVE' "$TMP/cli.collect"
 # A successful leg keeps its transcript, its stderr and its start and end time in the archive; the
 # private archive holds them unredacted, and nothing reaches the reviewed repository.
+# Search archived raw file(s) matching a glob in a directory (space-safe; handles .zst or plain, no pipefail SIGPIPE).
+raw_grep() {
+  local needle="$1" dir="$2" glob="$3" f data
+  local -a matches=()
+  while IFS= read -r -d '' f; do
+    matches+=("$f")
+  done < <(find "$dir" -path "$dir/$glob" -o -path "$dir/$glob.zst" -print0 2>/dev/null)
+  for f in "${matches[@]}"; do
+    [[ -f "$f" ]] || continue
+    if [[ "$f" == *.zst ]]; then data="$(zstdcat "$f")"; else data="$(<"$f")"; fi
+    if grep -Fq -- "$needle" <<< "$data"; then return 0; fi
+  done
+  return 1
+}
+
 cli_archive="$(sed -n 's/^ARCHIVE: //p' "$TMP/cli.collect")"
-grep -Fq '"tool_use","name":"Read"' "$cli_archive"/raw/claude-cli-*.transcript.jsonl
-grep -Fq 'claude stderr on success' "$cli_archive"/raw/claude-cli-*.stderr
+raw_grep '"tool_use","name":"Read"' "$cli_archive/raw" 'claude-cli-*.transcript.jsonl'
+raw_grep 'claude stderr on success' "$cli_archive/raw" 'claude-cli-*.stderr'
 refute grep -rFq 'sk-testsuccess' "$TMP/repo"
 refute grep -rFq 'sk-testtranscript' "$TMP/repo"
 # The private archive keeps evidence verbatim: redacting it would fail here.
-grep -Fq "Authorization: Bearer sk-test""success987654" "$cli_archive"/raw/claude-cli-*.stderr
-grep -Fq "api_key=sk-test""transcript24680" "$cli_archive"/raw/claude-cli-*.transcript.jsonl
+raw_grep "Authorization: Bearer sk-test""success987654" "$cli_archive/raw" 'claude-cli-*.stderr'
+raw_grep "api_key=sk-test""transcript24680" "$cli_archive/raw" 'claude-cli-*.transcript.jsonl'
 test -z "$(git -C "$TMP/repo" status --porcelain)"
-grep -Fq 'command_execution' "$cli_archive"/raw/codex-cli-*.transcript.jsonl
-grep -Fq '"transport":"codex-cli"' "$cli_archive"/raw/codex-cli-*.txt
+raw_grep 'command_execution' "$cli_archive/raw" 'codex-cli-*.transcript.jsonl'
+raw_grep '"transport":"codex-cli"' "$cli_archive/raw" 'codex-cli-*.txt'
 python3 - "$cli_archive" <<'PY'
 import json, pathlib, sys
 archive = pathlib.Path(sys.argv[1])
@@ -313,12 +328,12 @@ grep -Fq '<diagnostic truncated>' "$TMP/failed-cli-run/failures/claude.txt"
 refute grep -Fq 'sk-testsecret' "$TMP/failed-cli-run/failures/claude.txt"
 # A failed leg keeps its partial transcript and untrimmed diagnostic in the archive, not only the trimmed summary.
 failed_archive="$(sed -n 's/^ARCHIVE: //p' "$TMP/failed-cli.out")"
-grep -Fq 'diagnostic 50' "$failed_archive"/raw/claude-cli-*.stderr
-grep -Fq "Authorization: Bearer sk-test""secret123456" "$failed_archive"/raw/claude-cli-*.stderr
+raw_grep 'diagnostic 50' "$failed_archive/raw" 'claude-cli-*.stderr'
+raw_grep "Authorization: Bearer sk-test""secret123456" "$failed_archive/raw" 'claude-cli-*.stderr'
 refute grep -rFq 'sk-testsecret' "$TMP/repo"
-grep -Fq '"subtype":"init"' "$failed_archive"/raw/claude-cli-*.transcript.jsonl
-grep -Fq 'codex provider failed' "$failed_archive"/raw/codex-cli-*.stderr
-grep -Fq 'command_execution' "$failed_archive"/raw/codex-cli-*.transcript.jsonl
+raw_grep '"subtype":"init"' "$failed_archive/raw" 'claude-cli-*.transcript.jsonl'
+raw_grep 'codex provider failed' "$failed_archive/raw" 'codex-cli-*.stderr'
+raw_grep 'command_execution' "$failed_archive/raw" 'codex-cli-*.transcript.jsonl'
 python3 - "$failed_archive/raw/legs.jsonl" <<'PY'
 import json, sys
 legs = {leg["engine"]: leg for leg in map(json.loads, open(sys.argv[1]))}
@@ -335,8 +350,8 @@ grep -Fx 'GAUNTLET: APPROVE' "$TMP/retry.collect"
 retry_archive="$(sed -n 's/^ARCHIVE: //p' "$TMP/retry.collect")"
 [[ "$retry_archive" != "$failed_archive" ]]
 test -f "$retry_archive/results/claude.json"
-grep -Fq 'diagnostic 100' "$retry_archive"/raw/claude-cli-*.stderr
-grep -Fq '"attempt":"retry"' "$retry_archive"/raw/claude-cli-*.transcript.jsonl
+raw_grep 'diagnostic 100' "$retry_archive/raw" 'claude-cli-*.stderr'
+raw_grep '"attempt":"retry"' "$retry_archive/raw" 'claude-cli-*.transcript.jsonl'
 test "$(wc -l < "$retry_archive/raw/legs.jsonl")" -eq 4
 test -f "$failed_archive/failures/claude.txt"
 
@@ -678,11 +693,11 @@ GAUNTLET_REPO="$TMP/repo" GAUNTLET_DIR="$TMP/grok-run" bash "$RUNNER" collect > 
 grep -Fx 'GAUNTLET: APPROVE' "$TMP/grok.collect"
 # Grok's session files reach the archive; its copied credentials never do.
 grok_archive="$(sed -n 's/^ARCHIVE: //p' "$TMP/grok.collect")"
-grep -Fq 'fake-grok' "$grok_archive"/raw/grok-cli-*.sessions/s1.jsonl
+raw_grep 'fake-grok' "$grok_archive/raw" 'grok-cli-*.sessions/s1.jsonl'
 test -z "$(find "$grok_archive" -name auth.json -print -quit)"
 test -f "$TMP/grok-run/results/grok.json"
 test ! -e "$TMP/grok-run/results/claude.json"
-grep -Fq '"num_turns": 3' "$grok_archive"/raw/grok-cli-*.grok-output.json
+raw_grep '"num_turns": 3' "$grok_archive/raw" 'grok-cli-*.grok-output.json'
 
 # A one-turn Grok answer opened no file, so it did not read the diff: the leg
 # fails and records no result, and collect does not report an approval.

@@ -104,7 +104,15 @@ test -f "$archive/rows.json"
 test -f "$archive/head.commit"
 test -f "$archive/scope.digest"
 test -f "$archive/.complete"
-test -f "$archive/raw/raw-breadth-coherence.txt"
+if command -v zstd >/dev/null 2>&1; then
+  test -f "$archive/raw/raw-breadth-coherence.txt.zst"
+  test ! -e "$archive/raw/raw-breadth-coherence.txt"
+  zstd -tq "$archive/raw/raw-breadth-coherence.txt.zst"
+  cmp -s "$run/raw-breadth-coherence.txt" <(zstdcat "$archive/raw/raw-breadth-coherence.txt.zst")
+else
+  test -f "$archive/raw/raw-breadth-coherence.txt"
+  cmp -s "$run/raw-breadth-coherence.txt" "$archive/raw/raw-breadth-coherence.txt"
+fi
 test -f "$archive/scope/document.snapshot"
 test -f "$archive/source-document.path"
 test -f "$archive/repository.path"

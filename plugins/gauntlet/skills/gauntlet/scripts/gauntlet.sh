@@ -1194,6 +1194,20 @@ PY
   tmp="$root/.partial-$(basename "$dest")"
   rm -rf -- "$tmp"; mkdir "$tmp"; chmod 700 "$tmp"; mkdir "$tmp/scope"
   for item in results failures raw; do if [[ -d "$RUN/$item" ]]; then cp -R "$RUN/$item" "$tmp/$item"; fi; done
+  if [[ -d "$tmp/raw" ]] && command -v zstd >/dev/null 2>&1; then
+    local rf ztmp
+    while IFS= read -r -d '' rf; do
+      [[ "$(basename "$rf")" == legs.jsonl ]] && continue
+      [[ "$rf" == *.zst || "$rf" == *.gz || "$rf" == *.xz || "$rf" == *.bz2 ]] && continue
+      [[ ! -e "$rf.zst" && ! -L "$rf.zst" ]] || continue
+      ztmp="$(mktemp "${rf}.zst.XXXXXX")" || continue
+      if zstd -q -f -3 "$rf" -o "$ztmp" && zstd -tq "$ztmp" && mv -- "$ztmp" "$rf.zst"; then
+        rm -f -- "$rf"
+      else
+        rm -f -- "$ztmp"
+      fi
+    done < <(find "$tmp/raw" -type f -print0)
+  fi
   [[ ! -f "$RUN/dispositions.jsonl" ]] || cp "$RUN/dispositions.jsonl" "$tmp/dispositions.jsonl"
   [[ ! -f "$RUN/not-run" ]] || cp "$RUN/not-run" "$tmp/not-run"
   for item in "$RUN"/scope/*; do
