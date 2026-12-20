@@ -342,6 +342,42 @@ for (const name of ["template.html", "template-threads.html"]) {
     check(r.n === 1 && r.folded && !(await page.locator(".tp-refused").isVisible()), `${name}: on an answered page the refusal is folded away with the old cards (${JSON.stringify(r)})`);
     await page.close();
   }
+  // 10: option pictures draw large, uncropped, up to two a row, and enlarge on click even on short windows
+  const svgUri = (w, h) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#2255aa"/></svg>`);
+  for (const name of NAMES) {
+    const threads = name === "template-threads.html";
+    const f1 = [{ src: svgUri(400, 1200), cap: "Tall" }];
+    const f3 = [{ src: svgUri(800, 600), cap: "A" }, { src: svgUri(800, 600), cap: "B" }, { src: svgUri(800, 600), cap: "C" }];
+    const items = threads
+      ? [thread([{ id: "L1", q: "Tall picture", frames: f1, opts: ABC, pick: 0 }, { id: "L2", q: "Three pictures", frames: f3, opts: ABC, pick: 0 }])]
+      : [{ id: "L1", title: "Tall", q: "Tall picture", frames: f1, opts: ABC, pick: 0 }, { id: "L2", title: "Three", q: "Three pictures", frames: f3, opts: ABC, pick: 0 }];
+    const html = withData(name, items);
+    const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+    await page.route("http://ruling.test/**", r => r.fulfill({ contentType: "text/html", body: html }));
+    await page.goto("http://ruling.test/layout-" + rand() + ".html");
+    await page.waitForTimeout(400);
+    const desktop = await page.evaluate(() => {
+      const grids = [...document.querySelectorAll(".tp-frames")];
+      const g1 = grids[0], img1 = g1.querySelector("img"), r1 = img1.getBoundingClientRect(), gw = g1.getBoundingClientRect().width;
+      const g3 = grids[1], b3 = [...g3.querySelectorAll(".tp-frame")].map(f => Math.round(f.getBoundingClientRect().top));
+      const firstRowCount = b3.filter(t => Math.abs(t - b3[0]) <= 2).length;
+      return { w1: Math.round(r1.width), gw: Math.round(gw), h1: Math.round(r1.height), fit: getComputedStyle(img1).objectFit, firstRowCount };
+    });
+    check(desktop.fit === "contain" && desktop.h1 <= 560 && desktop.h1 > 200 && Math.abs(desktop.w1 - desktop.gw) <= 4 && desktop.firstRowCount <= 2,
+      `${name}: option pictures are uncropped, large (<=560px), full-width for one and <=2 columns for three (${JSON.stringify(desktop)})`);
+    await page.setViewportSize({ width: 1100, height: 600 });
+    await page.waitForTimeout(200);
+    const shortWin = await page.evaluate(() => {
+      const img = document.querySelector(".tp-frames .tp-frame img");
+      const before = img.getBoundingClientRect().height;
+      img.closest(".tp-frame").click();
+      const lbImg = document.querySelector(".tp-lb img");
+      const after = lbImg.getBoundingClientRect().height;
+      return { before: Math.round(before), after: Math.round(after) };
+    });
+    check(shortWin.after > shortWin.before, `${name}: clicking a tall picture on a 600px viewport still enlarges it (${JSON.stringify(shortWin)})`);
+    await page.close();
+  }
 }
 await browser.close();
 if (failures) { console.error(`template.test: ${failures} failure(s)`); process.exit(1); }

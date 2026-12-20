@@ -222,7 +222,7 @@
   /* Pictures */
   .tp .tp-frames { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:14px; margin:0 0 16px; }
   .tp .tp-frame { margin:0; padding:0; border:1px solid var(--tp-rule); border-radius:var(--tp-r-code); background:var(--tp-paper); overflow:hidden; cursor:zoom-in; text-align:left; }
-  .tp .tp-frame img { display:block; width:100%; height:auto; max-height:560px; object-fit:contain; background:var(--tp-paper); }
+  .tp .tp-frame img { display:block; width:100%; height:auto; max-height:min(560px, 68vh); object-fit:contain; background:var(--tp-paper); }
   .tp .tp-frame span { display:block; padding:6px 10px 8px; font-size:.8rem; color:var(--tp-ink-2); }
 
   /* A design question with no pictures: drawn as a refusal in its own place, never as something to answer. */
@@ -310,7 +310,7 @@
   .tp dialog.tp-lb { border:0; padding:0; max-width:min(1000px, 94vw); background:var(--tp-surface); color:var(--tp-ink); border-radius:var(--tp-r-card); }
   .tp dialog.tp-lb::backdrop { background:var(--tp-scrim); }
   .tp .tp-lb figure { margin:0; }
-  .tp .tp-lb img { display:block; max-width:100%; max-height:76vh; margin:0 auto; background:var(--tp-paper); }
+  .tp .tp-lb img { display:block; max-width:100%; max-height:86vh; margin:0 auto; background:var(--tp-paper); }
   .tp .tp-lb figcaption { padding:10px 16px 0; font-size:.9rem; color:var(--tp-ink-2); }
   .tp .tp-lb-acts { display:flex; gap:8px; justify-content:flex-end; padding:12px 16px 16px; }
 
