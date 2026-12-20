@@ -6,7 +6,7 @@
 | Claude Code | one fresh read-only Claude reviewer with one bounded final-result/status primitive | CLI for the other prepared engine |
 | Other hosts | none | both prepared CLIs |
 
-The Codex leg defaults to `gpt-6.1-sol` and needs Codex CLI 0.159.3 or later; older CLIs reject that model on a ChatGPT account. `--codex-model` picks another.
+The Codex leg defaults to `gpt-6.2-sol` and needs Codex CLI 0.159.3 or later; older CLIs reject that model on a ChatGPT account. `--codex-model` picks another.
 
 Breadth native prompts are `<run>/prompts/breadth-<lens>.md`. Breadth uses Claude. Adversarial native prompts are `<run>/prompts/adversarial-<engine>-native.md`; CLI uses the matching `*-cli.md` file. Read the prepared pair, breadth engine, models, and effort from `rows.json`.
 

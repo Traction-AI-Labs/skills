@@ -38,11 +38,11 @@ Start with ruling-page and reading-page: neither needs a key or an account. ruli
 ## The plugins
 
 <!-- plugins:list:start -->
-- [**reading-page**](#reading-page) 0.3.2: Turns a long agent answer into one page you can read. Needs uv.
+- [**reading-page**](#reading-page) 0.3.4: Turns a long agent answer into one page you can read. Needs uv.
 - [**ruling-page**](#ruling-page) 0.3.5: Puts several decisions with trade-offs on one page you click through. Nothing to install.
 - [**call-prep**](#call-prep) 0.3.1: Writes what to say on a call, word for word. Nothing to install.
-- [**gauntlet**](#gauntlet) 0.8.2: Reviews a committed code change with two models at once. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the diff, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
-- [**doc-gauntlet**](#doc-gauntlet) 0.7.1: Reviews a plan or spec before you build from it. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the document, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
+- [**gauntlet**](#gauntlet) 0.8.3: Reviews a committed code change with two models at once. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the diff, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
+- [**doc-gauntlet**](#doc-gauntlet) 0.7.3: Reviews a plan or spec before you build from it. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the document, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
 - [**persona-teardown**](#persona-teardown) 0.2.1: Walks your prototype as three to five cold personas in a real browser. Needs agent-browser. The screens it walks go to the model company of your own session.
 - [**humanize-writing**](#humanize-writing) 0.2.0: Rewrites a draft so it reads like a person wrote it, adding nothing. Nothing to install.
 - [**go-deeper**](#go-deeper) 0.1.0: Rewrites a task to ask for what a top professional in the field would do. Nothing to install.
@@ -83,7 +83,7 @@ Turns a long agent answer into one page you can read.
 **Runs in:** Claude Code, the Claude app, Codex  
 **Needs:** [uv](https://docs.astral.sh/uv/), to run its build script.
 
-Version 0.3.2 · [Plugin README](plugins/reading-page/README.md) · [Changelog](CHANGELOG.md)
+Version 0.3.4 · [Plugin README](plugins/reading-page/README.md) · [Changelog](CHANGELOG.md)
 
 ### ruling-page
 
@@ -113,7 +113,7 @@ Puts several decisions with trade-offs on one page you click through.
 **Runs in:** Claude Code, the Claude app  
 **Needs:** Nothing to install.
 
-Version 0.3.4 · [Plugin README](plugins/ruling-page/README.md) · [Changelog](CHANGELOG.md)
+Version 0.3.5 · [Plugin README](plugins/ruling-page/README.md) · [Changelog](CHANGELOG.md)
 
 ### call-prep
 
@@ -189,7 +189,7 @@ Reviews a committed code change with two models at once.
 
 The two gauntlets need Bash, Git, Python 3 and GNU `timeout` (on macOS, `brew install coreutils`).
 Authenticate the CLIs in the pair you will prepare (`claude` and `codex` by default; `grok` if you pass
-`--engines`). The Codex reviewer defaults to `gpt-6.1-sol`, which needs Codex CLI 0.159.3 or
+`--engines`). The Codex reviewer defaults to `gpt-6.2-sol`, which needs Codex CLI 0.159.3 or
 later.
 
 The default pair is Claude and Codex. Pass `--engines grok,codex` or `--engines claude,grok` to put Grok
@@ -197,7 +197,7 @@ in one slot. Choose the pair at prepare.
 
 </details>
 
-Version 0.8.2 · [Plugin README](plugins/gauntlet/README.md) · [Changelog](CHANGELOG.md)
+Version 0.8.3 · [Plugin README](plugins/gauntlet/README.md) · [Changelog](CHANGELOG.md)
 
 ### doc-gauntlet
 
@@ -235,7 +235,7 @@ Reviews a plan or spec before you build from it.
 
 The two gauntlets need Bash, Git, Python 3 and GNU `timeout` (on macOS, `brew install coreutils`).
 Authenticate the CLIs in the pair you will prepare (`claude` and `codex` by default; `grok` if you pass
-`--engines`). The Codex reviewer defaults to `gpt-6.1-sol`, which needs Codex CLI 0.159.3 or
+`--engines`). The Codex reviewer defaults to `gpt-6.2-sol`, which needs Codex CLI 0.159.3 or
 later.
 
 The default pair is Claude and Codex. Pass `--engines grok,codex` or `--engines claude,grok` to put Grok
@@ -243,7 +243,7 @@ in one slot. Choose the pair at prepare.
 
 </details>
 
-Version 0.7.1 · [Plugin README](plugins/doc-gauntlet/README.md) · [Changelog](CHANGELOG.md)
+Version 0.7.3 · [Plugin README](plugins/doc-gauntlet/README.md) · [Changelog](CHANGELOG.md)
 
 ### persona-teardown
 
@@ -415,9 +415,9 @@ Clone the repo. From `plugins/gauntlet` or `plugins/doc-gauntlet`, follow that d
 ## Latest changes
 
 <!-- changes:latest:start -->
-- **persona-teardown 0.2.1** (23 November 2026)
-- **gauntlet 0.8.2 and doc-gauntlet 0.7.1** (23 November 2026)
-- **ruling-page 0.3.4** (23 November 2026)
+- **gauntlet 0.8.3 and doc-gauntlet 0.7.3** (20 December 2026)
+- **reading-page 0.3.4** (20 December 2026)
+- **doc-gauntlet 0.7.2** (4 December 2026)
 
 Full history: [CHANGELOG.md](CHANGELOG.md)
 <!-- changes:latest:end -->

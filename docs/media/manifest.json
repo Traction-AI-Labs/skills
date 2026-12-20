@@ -36,8 +36,8 @@
     }
   },
   "doc-gauntlet": {
-    "checked_at_version": "0.7.1",
-    "reason": "0.7.1 changes who may ask for a second review, in SKILL.md and two runner messages the session never prints; the picture shows one round",
+    "checked_at_version": "0.7.3",
+    "reason": "0.7.3 switches the default Codex model from gpt-6.1-sol to gpt-6.2-sol; the scripted terminal replay picture is unchanged",
     "inputs": {
       "docs/examples/doc-gauntlet/session.txt": "9f2ea1cce0a53102cea70f832850f302d66ed9a9a1bfc310fcad5dbf6d781e35",
       "scripts/media/terminal.html": "96f2657a651860516588a88899bcf135ed23e92dcc414e85e425e344e25ffac0",
@@ -51,8 +51,8 @@
     }
   },
   "gauntlet": {
-    "checked_at_version": "0.8.2",
-    "reason": "0.8.2 changes one paragraph of SKILL.md on who may ask for a second review; the session the picture shows runs one round and is unchanged",
+    "checked_at_version": "0.8.3",
+    "reason": "0.8.3 switches the default Codex model from gpt-6.1-sol to gpt-6.2-sol; the scripted terminal replay picture is unchanged",
     "inputs": {
       "docs/examples/gauntlet/session.txt": "22aaf132d45c347c7cd1c57ded1daa57b853742383f27a9f45eefc2cae9e0981",
       "scripts/media/terminal.html": "96f2657a651860516588a88899bcf135ed23e92dcc414e85e425e344e25ffac0",
@@ -68,11 +68,11 @@
     }
   },
   "reading-page": {
-    "checked_at_version": "0.3.2",
-    "reason": "only the floor on inline code size changed (11px to 11.5px); at the picture's width code text is .8em of body, above both floors, so the picture is unchanged",
+    "checked_at_version": "0.3.4",
+    "reason": "0.3.4 adds a build-time refusal when a live page's what_you_do says nothing is asked; the example page rendered in the picture is unchanged",
     "inputs": {
       "docs/examples/reading-page/flaky-test.md": "9ab7dc04873f95bb1002be515932d8fdf0f81a7cc5779c44dbd69f3f156fb367",
-      "plugins/reading-page/skills/reading-page/scripts/build.py": "56554480361336557f6ccc1b8f44599e7c00b71cde9898e3176707618cedf286",
+      "plugins/reading-page/skills/reading-page/scripts/build.py": "a389dc3914bc4d23d7fe440bc39c5eeaca6dca8d2a3351e4d4be6ef01f800034",
       "plugins/reading-page/skills/reading-page/references/template.html": "52f706ed3494b2a797636180f70a8fe0661a5def9b3b349b1ec146ab1f9de5e9",
       "scripts/media/render.sh": "b8a8a2f58883072098f7c6616f5885afe5f8dd980f8f55c5fc24675cbe495333",
       "scripts/media/fill.py": "375e19a31456c54374c4e1d5eb2ce3f2632aaef851b0b8f7ccdfa106c0f16157",
@@ -86,11 +86,11 @@
     }
   },
   "ruling-page": {
-    "checked_at_version": "0.3.4",
-    "reason": "The template change renames one local variable (ron to replacedOn) on the replaced-page status line; the picture shows a live page, so the card as drawn is unchanged.",
+    "checked_at_version": "0.3.5",
+    "reason": "0.3.5 changes only the option-picture (.tp-frames/.tp-frame img) CSS rules; the README example has no option pictures, so the rendered picture is unchanged",
     "inputs": {
       "docs/examples/ruling-page/data.js": "a9d5e87632b2b98290c466ba5ae0eaf941b608e130bd8c2183e9d67efbd209e4",
-      "plugins/ruling-page/skills/ruling-page/references/template.html": "a5daeeac44e54d52eb7890a3940e67b5bdd790f2e4946b2e1a7d3567658a91a7",
+      "plugins/ruling-page/skills/ruling-page/references/template.html": "12bddc5e8f926cfe083114b84595be00316ca2a58f063b273f03272e009f225e",
       "scripts/media/render.sh": "b8a8a2f58883072098f7c6616f5885afe5f8dd980f8f55c5fc24675cbe495333",
       "scripts/media/fill.py": "375e19a31456c54374c4e1d5eb2ce3f2632aaef851b0b8f7ccdfa106c0f16157",
       "scripts/media/freeze.js": "b64fe84179b0a389c88a7ac5d473b7792ad964b849e6227123275603f0d6f88c"
