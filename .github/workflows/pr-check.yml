@@ -1,13 +1,13 @@
 # Verifies that a pull request carries a review record and, for skill changes, the required eval or
-# verification result (see CLAUDE.md). Uses pull_request (GitHub restricts pull_request_target on
-# public repositories by default), checks out the protected base branch, and fetches the pull request
-# head as git data only. Read any change under .github/ before adding the ready label (same as
-# readme-check.yml). Re-runs on label changes, PR description edits, and new pushes.
+# verification result (see CLAUDE.md). Runs only when the `ready` label is added (matching
+# readme-check.yml): a push after `ready` gets no run, so the merge stays blocked until a maintainer
+# reviews the new commits (including any change under .github/) and removes and re-adds `ready`.
+# Checks out the protected base branch and fetches the pull request head as git data only.
 name: Review and eval check
 
 on:
   pull_request:
-    types: [labeled, unlabeled, edited, synchronize, reopened]
+    types: [labeled]
 
 permissions:
   contents: read
@@ -21,12 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require ready label on the pull request
+      - name: Run only when the ready label is added
         env:
-          HAS_READY: ${{ contains(github.event.pull_request.labels.*.name, 'ready') }}
+          ADDED: ${{ github.event.label.name }}
         run: |
-          if [ "$HAS_READY" != "true" ]; then
-            echo "::error::This check passes only when the ready label is present. Add the ready label when the pull request is finished."
+          if [ "$ADDED" != "ready" ]; then
+            echo "::error::This check passes only when the ready label is added. Remove and re-add ready when the pull request is finished."
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

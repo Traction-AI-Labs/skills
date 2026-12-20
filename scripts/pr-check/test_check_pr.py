@@ -187,7 +187,9 @@ class WorkflowTests(unittest.TestCase):
         return re.split(r"\n      - ", "\n" + body)[1:]
 
     def test_trusted_base_branch_trigger_and_permissions(self):
-        self.assertIn("pull_request:\n    types: [labeled, unlabeled, edited, synchronize, reopened]", self.text)
+        self.assertIn("pull_request:\n    types: [labeled]", self.text)
+        self.assertNotIn("synchronize", self.text)
+        self.assertNotIn("pull_request_target", self.text)
         self.assertIn("\npermissions:\n  contents: read\n", self.text)
         self.assertNotIn("write", self.text.split("\njobs:\n")[0])
         self.assertIn("ref: ${{ github.event.pull_request.base.ref }}", self.text)
@@ -200,15 +202,14 @@ class WorkflowTests(unittest.TestCase):
 
     def test_ready_label_gate_script(self):
         first = self._steps()[0]
+        self.assertIn("ADDED: ${{ github.event.label.name }}", first)
         m = re.search(r"run: \|\n((?:          .*\n?)+)", first)
         self.assertIsNotNone(m)
         script = "\n".join(line[10:] for line in m.group(1).rstrip("\n").split("\n"))
-        # Passes when ready is present (even if another label was added)
-        ok_r = subprocess.run(["bash", "-e", "-c", script], env={**os.environ, "HAS_READY": "true"}, capture_output=True, text=True)
+        ok_r = subprocess.run(["bash", "-e", "-c", script], env={**os.environ, "ADDED": "ready"}, capture_output=True, text=True)
         self.assertEqual(ok_r.returncode, 0)
-        # Fails when ready is absent or removed
-        for bad_val in ("false", ""):
-            bad_r = subprocess.run(["bash", "-e", "-c", script], env={**os.environ, "HAS_READY": bad_val}, capture_output=True, text=True)
+        for bad_val in ("wip", ""):
+            bad_r = subprocess.run(["bash", "-e", "-c", script], env={**os.environ, "ADDED": bad_val}, capture_output=True, text=True)
             self.assertEqual(bad_r.returncode, 1)
             self.assertIn("::error::", bad_r.stdout)
 
