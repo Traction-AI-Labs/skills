@@ -1,0 +1,48 @@
+# Verifies that a pull request carries a review record and, for skill changes, the required eval or
+# verification result (see CLAUDE.md). Runs from the protected base branch via pull_request_target so
+# a pull request cannot modify its own merge check; the pull request head is fetched only as git data
+# and never checked out or executed. Re-runs on label changes, PR description edits, and new pushes.
+name: Review and eval check
+
+on:
+  pull_request_target:
+    types: [labeled, unlabeled, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review-and-eval-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require ready label on the pull request
+        env:
+          HAS_READY: ${{ contains(github.event.pull_request.labels.*.name, 'ready') }}
+        run: |
+          if [ "$HAS_READY" != "true" ]; then
+            echo "::error::This check passes only when the ready label is present. Add the ready label when the pull request is finished."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch pull request head commit as data only
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch --no-tags origin "+refs/pull/${PR_NUM}/head:refs/remotes/pr/head"
+      - name: Run base branch PR check unit tests
+        run: python3 -I scripts/pr-check/test_check_pr.py
+      - name: Verify review record and skill eval/proof record
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 -I scripts/pr-check/check_pr.py --base "$BASE_SHA" --head "$HEAD_SHA"

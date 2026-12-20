@@ -1,5 +1,18 @@
 # Changelog
 
+- **gauntlet 0.8.3 and doc-gauntlet 0.7.3** (20 December 2026). The Codex leg now defaults to `gpt-6.2-sol` across
+  all profiles (`--codex-model` still overrides it). Updated compatibility notes, prerequisites, and default-model
+  tests. No prompt text changes.
+- **reading-page 0.3.4** (20 December 2026). `scripts/build.py` now refuses `status: live` when `what_you_do` opens
+  with a clause saying nothing is asked (such as "Nothing asked of you.", "No action needed." or "None"), directing the
+  author to `status: reference` instead. Real asks that begin with those words still build. New unit tests cover both.
+- **doc-gauntlet 0.7.2** (4 December 2026). The adversarial pair starts in the same step as breadth's first wave:
+  its prompts are fixed at `prepare` and carry no breadth findings, so nothing in it waits on breadth. The skill now
+  also says what the runner already does: `--pair-only` without `--prior-findings` is refused,
+  `GAUNTLET_PROVIDER_TIMEOUT_SECONDS` or `DOC_GAUNTLET_PROVIDER_TIMEOUT_SECONDS` overrides every engine's bound at
+  `run-cli` time, and a Grok leg that failed for lack of usage is not retried. No runner behaviour changes.
+- **reading-page 0.3.3** (2 December 2026). An answer or explanation to a question the reader asked is not a
+  reading page: it stays in chat, in plain words, and becomes a page only when the reader asks for one.
 - **call-prep 0.3.2** (29 November 2026). `check_prep.py` fails a page whose <html> or <body> sits inside an HTML
   comment, which the browser shows as blank. The template's comments no longer contain a literal title tag, so a
   find-and-replace on the title can no longer reach into the opening comment and swallow the page.

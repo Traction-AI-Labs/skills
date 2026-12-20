@@ -821,6 +821,27 @@ def test_live_without_what_you_do_is_refused():
         build(with_fm(status="live"))
 
 
+def test_live_whose_what_you_do_asks_nothing_is_refused():
+    for line in ("Nothing asked of you. The reply was sent.", "nothing needed", "No action today", "None",
+                 "No asks for you.", "No actions required.", "No reply needed", "Nothing is needed from you.",
+                 "Nothing needed, it shipped.", "No action needed \u2014 FYI only.", "No action needed - FYI only.",
+                 "Nothing for now.", "No action required from you at this time.", "No inputs needed.",
+                 "None at all."):
+        with pytest.raises(SystemExit, match="status: reference"):
+            build(with_fm(status="live", what_you_do=line))
+
+
+def test_live_with_a_real_ask_still_builds():
+    for line in ("Send the placed reply to the customer.",
+                 "None of the options meets the target; pick a new target by Friday.",
+                 "Nothing is approved yet; approve or reject the proposal today.",
+                 "Nothing ships until you pick the host.",
+                 "No response: escalate to legal by Friday.",
+                 "No reply: chase the vendor today."):
+        b = banner(page(with_fm(status="live", what_you_do=line)))
+        assert 'data-state="live"' in b and line.split(";")[0] in b
+
+
 def test_reference_says_nothing_needed():
     b = banner(page(with_fm(status="reference", why="Kept as background for the roster.")))
     assert 'data-state="reference"' in b and "Nothing needed from you" in b

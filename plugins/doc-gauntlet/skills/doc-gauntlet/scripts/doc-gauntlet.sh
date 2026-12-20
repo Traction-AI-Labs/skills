@@ -475,7 +475,7 @@ review_guidance() {
 }
 prepare() {
   require_runtime
-  local authorised=false doc="" type="" origin=none ledger=none engines_raw=claude,codex claude_model=opus codex_model=gpt-6.1-sol grok_model=grok-4.6 effort=medium timeout_seconds='' repo="${DOC_GAUNTLET_REPO:-$(git rev-parse --show-toplevel)}"
+  local authorised=false doc="" type="" origin=none ledger=none engines_raw=claude,codex claude_model=opus codex_model=gpt-6.2-sol grok_model=grok-4.6 effort=medium timeout_seconds='' repo="${DOC_GAUNTLET_REPO:-$(git rev-parse --show-toplevel)}"
   local engine_a engine_b engine breadth_model
   local pair_only=false prior second_review=''
   local -a pair=() prior_findings=()
@@ -791,7 +791,7 @@ PY
       (unset DOC_GAUNTLET_DIR; export GROK_HOME="$grok_home" GROK_CLAUDE_MCPS_ENABLED=false GROK_CURSOR_MCPS_ENABLED=false; cd "$provider_cwd" && timeout "$timeout_seconds" grok --prompt-file "$provider_cwd/prompt.md" --output-format json --model "$model" --effort "$effort" --permission-mode dontAsk --sandbox "$grok_profile" --tools read_file,grep,list_dir --disallowed-tools Agent,search_tool,use_tool --no-subagents --disable-web-search --no-memory --no-plan > "$raw" 2> "$diagnostic_raw") || rc=$?
       ;;
     *)
-      (unset DOC_GAUNTLET_DIR; timeout "$timeout_seconds" codex exec --ignore-user-config --strict-config -C "$provider_cwd" --add-dir "$repo_path" --skip-git-repo-check --sandbox read-only --ephemeral -c project_doc_max_bytes=0 -c 'project_doc_fallback_filenames=[]' -c "model_reasoning_effort=$effort" -m "$model" --output-schema "$schema" --output-last-message "$raw" - < "$prompt" 2> "$diagnostic_raw") || rc=$?
+      (unset DOC_GAUNTLET_DIR; timeout "$timeout_seconds" codex exec --ignore-user-config --strict-config -C "$provider_cwd" --add-dir "$repo_path" --skip-git-repo-check --sandbox read-only --ephemeral -c approval_policy='"never"' -c project_doc_max_bytes=0 -c 'project_doc_fallback_filenames=[]' -c "model_reasoning_effort=$effort" -m "$model" --output-schema "$schema" --output-last-message "$raw" - < "$prompt" 2> "$diagnostic_raw") || rc=$?
       ;;
   esac
   [[ "$rc" -eq 0 ]] || failed=true

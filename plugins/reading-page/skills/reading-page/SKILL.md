@@ -1,8 +1,8 @@
 ---
 name: reading-page
-description: Use whenever the person you work with is meant to READ something longer than a chat message, in any project - a research report, plan, brief, handoff, review, summary, status write-up or investigation. Builds a polished, self-contained interactive HTML page (contents rail, bottom-line box, callouts, sortable tables, folded evidence, light and dark) from markdown with one command and opens it for them. Never hand them a .md file to read. Decisions they must rule on go to the ruling-page skill instead.
+description: Use whenever the person you work with is meant to READ something longer than a chat message, in any project - a research report, plan, brief, handoff, review, summary, status write-up or investigation. Builds a polished, self-contained interactive HTML page (contents rail, bottom-line box, callouts, sortable tables, folded evidence, light and dark) from markdown with one command and opens it for them. Never hand them a .md file to read. Decisions they must rule on go to the ruling-page skill instead. Not for an answer or explanation to a question they asked: that stays in chat unless they ask for a page.
 ---
-<!-- SOURCE-REVISION c8cdf6dd -->
+<!-- SOURCE-REVISION 4233bbd3 -->
 
 # Reading page
 
@@ -13,7 +13,8 @@ The markdown can stay the agent's record beside it; the page is how the reader r
 
 **Use it for:** research reports, plans, briefs, handoffs, reviews, summaries, investigations,
 anything longer than a chat message that they are meant to read.
-**Not for:** chat replies (stay in chat); decisions they must rule on (`ruling-page`; a report that
+**Not for:** chat replies, and an answer or explanation to a question the reader asked (chat, in plain words; a page only
+when they ask for one); decisions they must rule on (`ruling-page`; a report that
 also needs rulings links to its ruling page from a decision callout); call prep (`call-prep`).
 
 ## Build it
@@ -45,7 +46,7 @@ title, written into the HTML so it shows without scripts:
 | `replaced` | "Nothing needed from you here", folded into the link on the date; the whole old body, opening paragraph included, folds under "Read the old version anyway" | `replaced_by` (the replacement's `.html`, never a `.md`), `replaced_on`; optional `replaced_by_title`, `why` |
 | `partly-replaced` | The same, listing the sections that still stand; each section, folded ones such as Sources included, gets a "Still stands" or "Replaced" pill, and replaced ones fold | as `replaced`, plus `still_stands`: section numbers or title starts, comma-separated |
 
-The build stops with a message, before writing anything, on a missing field, a `replaced_by` that is not another
+The build stops with a message, before writing anything, on a missing field, a `live` page whose `what_you_do` opens with a clause saying nothing is asked ("Nothing asked of you.", "No action needed.", "None"), a `replaced_by` that is not another
 page's `.html` (a `.md`, `mailto:` or text file) or a `still_stands` entry that names no section. Any other `status`
 value stays the free-text label in the header, as before; a page with no `status` gets no banner. The four state
 words are reserved in any case (`status: Live` is `live`): an older page that used one as a label needs the new fields
