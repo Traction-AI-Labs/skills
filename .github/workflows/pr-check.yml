@@ -1,0 +1,41 @@
+# Verifies that a pull request carries a review record and, for skill changes, the required eval or
+# verification result (see CLAUDE.md). Runs only when the `ready` label is added, matching readme-check.yml:
+# a push after `ready` leaves the new head unchecked until `ready` is removed and added again.
+name: Review and eval check
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review-and-eval-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run only when the ready label is added
+        env:
+          ADDED: ${{ github.event.label.name }}
+        run: |
+          if [ "$ADDED" != "ready" ]; then
+            echo "::error::This check passes only when the ready label is added. Remove and re-add ready when the pull request is finished."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run PR check unit tests
+        run: python3 -I scripts/pr-check/test_check_pr.py
+      - name: Verify review record and skill eval/proof record
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 -I scripts/pr-check/check_pr.py --base "$BASE_SHA" --head "$HEAD_SHA"
