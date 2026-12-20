@@ -39,7 +39,7 @@ Start with ruling-page and reading-page: neither needs a key or an account. ruli
 
 <!-- plugins:list:start -->
 - [**reading-page**](#reading-page) 0.3.4: Turns a long agent answer into one page you can read. Needs uv.
-- [**ruling-page**](#ruling-page) 0.3.4: Puts several decisions with trade-offs on one page you click through. Nothing to install.
+- [**ruling-page**](#ruling-page) 0.3.5: Puts several decisions with trade-offs on one page you click through. Nothing to install.
 - [**call-prep**](#call-prep) 0.3.2: Writes what to say on a call, word for word. Nothing to install.
 - [**gauntlet**](#gauntlet) 0.8.3: Reviews a committed code change with two models at once. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the diff, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
 - [**doc-gauntlet**](#doc-gauntlet) 0.7.3: Reviews a plan or spec before you build from it. Needs two signed-in reviewer CLIs (Claude Code and Codex by default). Sends the document, and whatever the reviewers can read in the worktree, to those two model companies through your own logins.
@@ -113,7 +113,7 @@ Puts several decisions with trade-offs on one page you click through.
 **Runs in:** Claude Code, the Claude app  
 **Needs:** Nothing to install.
 
-Version 0.3.4 · [Plugin README](plugins/ruling-page/README.md) · [Changelog](CHANGELOG.md)
+Version 0.3.5 · [Plugin README](plugins/ruling-page/README.md) · [Changelog](CHANGELOG.md)
 
 ### call-prep
 

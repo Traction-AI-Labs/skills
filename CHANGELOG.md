@@ -13,6 +13,8 @@
   `run-cli` time, and a Grok leg that failed for lack of usage is not retried. No runner behaviour changes.
 - **reading-page 0.3.3** (2 December 2026). An answer or explanation to a question the reader asked is not a
   reading page: it stays in chat, in plain words, and becomes a page only when the reader asks for one.
+- **ruling-page 0.3.5** (29 November 2026). Pictures on a card are drawn large enough to read without opening them:
+  full width up to two a row, their own height up to 560px, uncropped. They still enlarge on click.
 - **call-prep 0.3.2** (29 November 2026). `check_prep.py` fails a page whose <html> or <body> sits inside an HTML
   comment, which the browser shows as blank. The template's comments no longer contain a literal title tag, so a
   find-and-replace on the title can no longer reach into the opening comment and swallow the page.
