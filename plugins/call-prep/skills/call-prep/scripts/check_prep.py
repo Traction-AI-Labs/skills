@@ -86,15 +86,22 @@ class Tree(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.root = Node("#root", [], None)
         self.cur = self.root
+        self.seen_tags = set()
+        self.comments = []
 
     def handle_starttag(self, tag, attrs):
+        self.seen_tags.add(tag)
         n = Node(tag, attrs, self.cur)
         self.cur.children.append(n)
         if tag not in VOID:
             self.cur = n
 
     def handle_startendtag(self, tag, attrs):
+        self.seen_tags.add(tag)
         self.cur.children.append(Node(tag, attrs, self.cur))
+
+    def handle_comment(self, data):
+        self.comments.append(data)
 
     def handle_endtag(self, tag):
         n = self.cur
@@ -202,13 +209,12 @@ def check(html):
     fails, sends = [], []
     if "{{" in html:
         fails.append("%d placeholder(s) left in ({{ ... }})" % html.count("{{"))
-    live = re.sub(r"<!--.*?(-->|\Z)", "", html, flags=re.S)
-    for tag in ("<html", "<body"):
-        if tag in html and tag not in live.lower():
-            fails.append("the page's %s> sits inside an HTML comment, so the browser shows a blank page; rebuild it from the template rather than editing its opening comment" % tag)
     t = Tree()
     t.feed(html)
     t.close()
+    for tag in ("html", "body"):
+        if tag not in t.seen_tags and any(re.search(r"<%s(?:[\s>/]|$)" % tag, c, re.I) for c in t.comments):
+            fails.append("the page's <%s> sits inside an HTML comment, so the browser shows a blank page; rebuild it from the template rather than editing its opening comment" % tag)
     nodes = list(t.root.walk())
     beats = [n for n in nodes if is_beat(n)]
     if not beats:
