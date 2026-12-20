@@ -42,3 +42,24 @@ For a blind eval:
 
    If it does not pass, it does not merge as written. Commit the plan and results where the evals skill says, and link
    them in the PR.
+
+## Pull request review and merge check
+
+Every pull request that changes skills, scripts, workflows, marketplace metadata, existing tests, or contributor rules
+must record its review and verification in the pull request description before adding the `ready` label. Two required
+checks run on `ready`: `readme-check` and `review-and-eval-check`.
+
+- **Review record:** include either a review summary table (with `APPROVE` / `CONVERGED` or `BLOCK` per engine) or
+  line-level verdict markers (`Round 1: APPROVE`, `Round 1: BLOCK`). If any review recorded `BLOCK`, fix all verified
+  material findings and add `FIXES CHECKED @ <head-sha>` matching the pull request's current head commit SHA.
+- **Zero-round changes:** pull requests that only touch documentation, plugin icons, or newly added test files may
+  declare `Review budget: 0` in the pull request body instead of a review record. Modifying or deleting an existing
+  test file, editing `.claude-plugin/marketplace.json`, or editing `CLAUDE.md` still requires a review record.
+- **Eval or proof record (for skill changes under `plugins/<name>/`):**
+  - Blind-eval skills (`gauntlet`, `doc-gauntlet`, `humanize-writing`, and any plugin with an `eval/` or `evals/`
+    directory): include `## Eval` or `Eval:` summarising the passing result and linking the plan and results.
+  - Other skills: include `## Proof`, `Proof:`, `Micro-test:`, or `Eval:` describing the check against `main`.
+  - Mechanical fixes (no change to wording, rules, or model prompt text): include `Mechanical fix: <reason>`.
+  - If a pull request changes multiple skills, name each changed skill in the eval, proof, or mechanical record.
+- **Ready label:** add the `ready` label once the branch and pull request description are final. Editing the
+  description or pushing a new commit re-runs `review-and-eval-check` automatically.
