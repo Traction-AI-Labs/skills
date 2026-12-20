@@ -1,11 +1,12 @@
 # Verifies that a pull request carries a review record and, for skill changes, the required eval or
-# verification result (see CLAUDE.md). Runs from the protected base branch via pull_request_target so
-# a pull request cannot modify its own merge check; the pull request head is fetched only as git data
-# and never checked out or executed. Re-runs on label changes, PR description edits, and new pushes.
+# verification result (see CLAUDE.md). Uses pull_request (GitHub restricts pull_request_target on
+# public repositories by default), checks out the protected base branch, and fetches the pull request
+# head as git data only. Read any change under .github/ before adding the ready label (same as
+# readme-check.yml). Re-runs on label changes, PR description edits, and new pushes.
 name: Review and eval check
 
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled, unlabeled, edited, synchronize, reopened]
 
 permissions:

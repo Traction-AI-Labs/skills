@@ -187,7 +187,7 @@ class WorkflowTests(unittest.TestCase):
         return re.split(r"\n      - ", "\n" + body)[1:]
 
     def test_trusted_base_branch_trigger_and_permissions(self):
-        self.assertIn("pull_request_target:\n    types: [labeled, unlabeled, edited, synchronize, reopened]", self.text)
+        self.assertIn("pull_request:\n    types: [labeled, unlabeled, edited, synchronize, reopened]", self.text)
         self.assertIn("\npermissions:\n  contents: read\n", self.text)
         self.assertNotIn("write", self.text.split("\njobs:\n")[0])
         self.assertIn("ref: ${{ github.event.pull_request.base.ref }}", self.text)
