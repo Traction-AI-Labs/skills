@@ -264,7 +264,7 @@ raw_grep() {
   local -a matches=()
   while IFS= read -r -d '' f; do
     matches+=("$f")
-  done < <(find "$dir" -path "$dir/$glob" -o -path "$dir/$glob.zst" -print0 2>/dev/null)
+  done < <(find "$dir" \( -path "$dir/$glob" -o -path "$dir/$glob.zst" \) -print0 2>/dev/null)
   for f in "${matches[@]}"; do
     [[ -f "$f" ]] || continue
     if [[ "$f" == *.zst ]]; then data="$(zstdcat "$f")"; else data="$(<"$f")"; fi

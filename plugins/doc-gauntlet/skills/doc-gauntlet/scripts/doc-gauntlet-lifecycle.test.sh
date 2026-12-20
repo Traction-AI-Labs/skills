@@ -113,6 +113,39 @@ else
   test -f "$archive/raw/raw-breadth-coherence.txt"
   cmp -s "$run/raw-breadth-coherence.txt" "$archive/raw/raw-breadth-coherence.txt"
 fi
+# Deterministic fallback tests: compression error and integrity-verification (-tq) rejection preserve the original.
+mv "$archive" "$archive.ok"
+mkdir -p "$TMP/bin-failzstd" "$TMP/bin-badverify"
+cat > "$TMP/bin-failzstd/zstd" <<'ZEOF'
+#!/usr/bin/env bash
+out=""
+for ((i=1;i<=$#;i++)); do [[ "${!i}" == "-o" ]] && { j=$((i+1)); out="${!j}"; }; done
+[[ -n "$out" ]] && printf 'partial' > "$out"
+exit 1
+ZEOF
+cat > "$TMP/bin-badverify/zstd" <<'ZEOF'
+#!/usr/bin/env bash
+for a in "$@"; do [[ "$a" == "-tq" ]] && exit 1; done
+out=""
+for ((i=1;i<=$#;i++)); do [[ "${!i}" == "-o" ]] && { j=$((i+1)); out="${!j}"; }; done
+[[ -n "$out" ]] && printf 'corrupt-zst' > "$out"
+exit 0
+ZEOF
+chmod +x "$TMP/bin-failzstd/zstd" "$TMP/bin-badverify/zstd"
+for shim in "$TMP/bin-failzstd" "$TMP/bin-badverify"; do
+  rm -rf "$archive"
+  PATH="$shim:$PATH" DOC_GAUNTLET_DIR="$run" bash "$RUNNER" collect > "$TMP/fallback.out"
+  test -f "$archive/raw/raw-breadth-coherence.txt"
+  test ! -e "$archive/raw/raw-breadth-coherence.txt.zst"
+  test -z "$(find "$archive/raw" -name '*.zst.*' -print -quit)"
+  cmp -s "$run/raw-breadth-coherence.txt" "$archive/raw/raw-breadth-coherence.txt"
+done
+rm -rf "$archive" && mv "$archive.ok" "$archive"
+# Ordinary clean respects the lifecycle lock held by collect.
+mkdir -p "$run/locks/lifecycle.lock"
+if DOC_GAUNTLET_DIR="$run" bash "$RUNNER" clean 2> "$TMP/clean-locked.err"; then exit 1; fi
+test -d "$run"
+rmdir "$run/locks/lifecycle.lock"
 test -f "$archive/scope/document.snapshot"
 test -f "$archive/source-document.path"
 test -f "$archive/repository.path"
