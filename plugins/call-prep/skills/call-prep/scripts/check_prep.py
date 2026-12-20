@@ -19,7 +19,8 @@ Fails a page when:
      outside the beats (the panel, a heading) points at a key for content; or a spoken line outside
      the beats ("Answer if asked") claims a send;
   5. a placeholder ({{ ... }}) is left in, an id is used twice (a Copy button would copy the
-     wrong text), or the page has no beats at all.
+     wrong text), or the page has no beats at all;
+  6. the page's <html> or <body> sits inside an HTML comment, so the browser shows a blank page.
 
 On a pass it prints the in-call send actions by beat, for the first lines of the chat handoff.
 Standard library only; stdlib html.parser, so it reads the page as the browser does.
@@ -85,15 +86,22 @@ class Tree(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.root = Node("#root", [], None)
         self.cur = self.root
+        self.seen_tags = set()
+        self.comments = []
 
     def handle_starttag(self, tag, attrs):
+        self.seen_tags.add(tag)
         n = Node(tag, attrs, self.cur)
         self.cur.children.append(n)
         if tag not in VOID:
             self.cur = n
 
     def handle_startendtag(self, tag, attrs):
+        self.seen_tags.add(tag)
         self.cur.children.append(Node(tag, attrs, self.cur))
+
+    def handle_comment(self, data):
+        self.comments.append(data)
 
     def handle_endtag(self, tag):
         n = self.cur
@@ -204,6 +212,9 @@ def check(html):
     t = Tree()
     t.feed(html)
     t.close()
+    for tag in ("html", "body"):
+        if tag not in t.seen_tags and any(re.search(r"<%s(?:[\s>/]|$)" % tag, c, re.I) for c in t.comments):
+            fails.append("the page's <%s> sits inside an HTML comment, so the browser shows a blank page; rebuild it from the template rather than editing its opening comment" % tag)
     nodes = list(t.root.walk())
     beats = [n for n in nodes if is_beat(n)]
     if not beats:

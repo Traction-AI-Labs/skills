@@ -311,6 +311,38 @@ class Template(unittest.TestCase):
         self.assertEqual(fails, [])
         self.assertEqual([b for b, _ in sends], ["beat 1 (1. x (x))"])
 
+    def test_template_comments_have_no_literal_title_tag(self):
+        html = read(TEMPLATE)
+        comments = re.findall(r"<!--.*?-->", html, flags=re.S)
+        self.assertTrue(comments)
+        for comment in comments:
+            self.assertNotIn("<title", comment.lower())
+
+    def test_comment_swallowing_html_or_body_fails(self):
+        filled = re.sub(r"\{\{[^}]*\}\}", "x", read(TEMPLATE))
+        # Unclosed opening comment swallows <html> and <body> through the PREP comment end.
+        swallowed = filled.replace("-->", "", 1)
+        fails, _ = check_prep.check(swallowed)
+        self.assertTrue(any("<html> sits inside an HTML comment" in f for f in fails), fails)
+        self.assertTrue(any("<body> sits inside an HTML comment" in f for f in fails), fails)
+
+        # Case-insensitive: uppercase <HTML> / <BODY> swallowed by a comment must also fail.
+        upper = swallowed.replace("<html", "<HTML").replace("<body", "<BODY")
+        fails_upper, _ = check_prep.check(upper)
+        self.assertTrue(any("<html> sits inside an HTML comment" in f for f in fails_upper), fails_upper)
+        self.assertTrue(any("<body> sits inside an HTML comment" in f for f in fails_upper), fails_upper)
+
+        # Unclosed comment to EOF swallows everything and must fail.
+        unclosed = "<!doctype html><!-- unclosed\n<html><body><section class='beat' data-key='1'></section></body></html>"
+        fails_eof, _ = check_prep.check(unclosed)
+        self.assertTrue(any("<html> sits inside an HTML comment" in f for f in fails_eof), fails_eof)
+
+    def test_comment_opener_inside_script_does_not_false_positive(self):
+        filled = re.sub(r"\{\{[^}]*\}\}", "x", read(TEMPLATE))
+        with_js_comment = filled.replace("</head>", '<script>const marker = "<!--";</script>\n</head>', 1)
+        fails, _ = check_prep.check(with_js_comment)
+        self.assertEqual(fails, [])
+
 
 if __name__ == "__main__":
     unittest.main()
