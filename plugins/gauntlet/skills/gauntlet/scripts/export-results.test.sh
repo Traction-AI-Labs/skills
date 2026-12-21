@@ -3,7 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUNNER="$SCRIPT_DIR/gauntlet.sh"
-TMP="$(mktemp -d)"
+# Create TMP under /tmp (traversable on both Linux and macOS, even when TMPDIR sits under a 0700 parent).
+TMP="$(mktemp -d /tmp/gauntlet-export-test.XXXXXX)"
 chmod 0750 "$TMP"
 trap 'rm -rf "$TMP"' EXIT
 unset GROK_HOME
@@ -84,7 +85,7 @@ printf '{"unrelated":true}\n' > "$run/results/other.json"
 ln -s "$run/rows.json" "$run/results/unrelated-link.json"
 chmod 600 "$run/raw/claude-cli.transcript.jsonl" "$run/failures/note.txt" "$run/results/notes.txt" "$run/results/stream.jsonl" "$run/results/gauntlet-failed.json" "$run/results/other.json"
 
-lane_root="$TMP/lane-sources"
+lane_root="$TMP/shared-exports"
 mkdir -m 0750 "$lane_root"
 dest="$lane_root/inputs/fix-lane/r1"
 GAUNTLET_DIR="$run" bash "$RUNNER" export-results --dest "$dest" > "$TMP/export1.out"
@@ -131,8 +132,8 @@ assert data["findings"][1]["severity"] == "P2"
 assert data["findings"][1]["disposition"] == {"action": "downgrade", "to": "P2", "reason": "minor"}
 PY
 
-# 3. Setgid inheritance on parent lane-sources directory (mirrors /srv/lane-sources/builder-* mode 2750).
-setgid_root="$TMP/lane-setgid"
+# 3. Setgid inheritance on a shared parent directory (mode 2750).
+setgid_root="$TMP/shared-setgid"
 mkdir -m 0750 "$setgid_root"
 chmod 2750 "$setgid_root"
 test "$(mode_of "$setgid_root")" = 2750
@@ -332,15 +333,26 @@ grep -Fq 'source directory is not a gauntlet run' "$TMP/e-mcontent"
 rm -f "$run_bad/.gauntlet-run"
 : > "$run_bad/.complete"; chmod 600 "$run_bad/.complete"
 
-# Scope SHA mismatch & malformed finding entry & wrong engine.
+# Scope SHA, scope digest, engine, model, transport, verdict/findings pairing, and malformed finding checks.
 cp "$run_bad/results/claude.json" "$TMP/claude.bak"
-python3 - "$run_bad/results/claude.json" <<'PY'
+for bad_case in scope_sha scope_digest engine model transport approve_with_findings block_empty_findings; do
+  cp "$TMP/claude.bak" "$run_bad/results/claude.json"
+  python3 - "$run_bad/results/claude.json" "$bad_case" <<'PY'
 import json, pathlib, sys
-p = pathlib.Path(sys.argv[1]); d = json.loads(p.read_text()); d["scope_sha"] = "0" * 40
+p = pathlib.Path(sys.argv[1]); case = sys.argv[2]; d = json.loads(p.read_text())
+if case == "scope_sha": d["scope_sha"] = "0" * 40
+elif case == "scope_digest": d["scope_digest"] = "0" * 64
+elif case == "engine": d["engine"] = "codex"
+elif case == "model": d["model"] = "wrong-model"
+elif case == "transport": d["transport"] = "wrong-transport"
+elif case == "approve_with_findings": d["verdict"] = "APPROVE"
+elif case == "block_empty_findings": d["verdict"] = "BLOCK"; d["findings"] = []
 p.write_text(json.dumps(d) + "\n")
 PY
-refute env GAUNTLET_DIR="$run_bad" bash "$RUNNER" export-results --dest "$lane_root/inputs/bad-sha" 2> "$TMP/e-badsha"
-grep -Fq 'not a valid reviewer result envelope' "$TMP/e-badsha"
+  refute env GAUNTLET_DIR="$run_bad" bash "$RUNNER" export-results --dest "$lane_root/inputs/bad-$bad_case" 2> "$TMP/e-bad-$bad_case"
+  grep -Fq 'not a valid reviewer result envelope' "$TMP/e-bad-$bad_case"
+  test ! -e "$lane_root/inputs/bad-$bad_case"
+done
 
 cp "$TMP/claude.bak" "$run_bad/results/claude.json"
 python3 - "$run_bad/results/claude.json" <<'PY'
@@ -355,6 +367,19 @@ printf '{not-json\n' > "$run_bad/results/claude.json"
 refute env GAUNTLET_DIR="$run_bad" bash "$RUNNER" export-results --dest "$lane_root/inputs/bad-json" 2> "$TMP/e-badjson"
 grep -Fq 'is not valid JSON' "$TMP/e-badjson"
 cp "$TMP/claude.bak" "$run_bad/results/claude.json"; chmod 600 "$run_bad/results/claude.json"
+
+# Duplicate option and option-in-value-position are refused.
+refute env GAUNTLET_DIR="$run_bad" bash "$RUNNER" export-results --dest --reader-group 2> "$TMP/e-optval"
+grep -Fq 'export-results requires --dest' "$TMP/e-optval"
+refute env GAUNTLET_DIR="$run_bad" bash "$RUNNER" export-results --dest "$lane_root/inputs/dup1" --dest "$lane_root/inputs/dup2" 2> "$TMP/e-dupdest"
+grep -Fq 'duplicate --dest' "$TMP/e-dupdest"
+test ! -e "$lane_root/inputs/dup1" && test ! -e "$lane_root/inputs/dup2"
+
+# Retry with altered file permissions (0600 instead of 0640) is refused.
+chmod 0600 "$dest_disp/claude.json"
+refute env GAUNTLET_DIR="$archive" bash "$RUNNER" export-results --dest "$dest_disp" 2> "$TMP/e-permretry"
+grep -Fq 'different permissions' "$TMP/e-permretry"
+chmod 0640 "$dest_disp/claude.json"
 
 # 13. Scratch-run lifecycle: incomplete leg refused, live leg lock refused, lifecycle.lock contention
 # (including literal home-relative ~/... path!), abandoned dead-PID lock + done sentinel allowed, unrelated lock allowed.
@@ -392,16 +417,39 @@ refute env GAUNTLET_DIR='~/run-live' bash "$RUNNER" export-results --dest "$lane
 grep -Fq 'being collected or updated' "$TMP/e-lctilde"
 rmdir "$run_live/locks/lifecycle.lock"
 
+# Partial-leg failure (1 valid leg + 1 failed leg with done sentinel and no result JSON) fails closed on BOTH scratch and archive.
+run_partial="$TMP/run-partial"
+GAUNTLET_REPO="$TMP/repo" GAUNTLET_DIR="$run_partial" bash "$RUNNER" prepare --authorize-provider --base main --profile fast --identity export-partial > /dev/null
+ingest_leg "$run_partial" claude APPROVE
+printf 'exit_code=1\n' > "$run_partial/completion/codex.done"; chmod 600 "$run_partial/completion/codex.done"
+refute env GAUNTLET_DIR="$run_partial" bash "$RUNNER" export-results --dest "$lane_root/inputs/partial-scratch" 2> "$TMP/e-part-scratch"
+grep -Fq 'incomplete round; missing valid results for: codex' "$TMP/e-part-scratch"
+test ! -e "$lane_root/inputs/partial-scratch"
+GAUNTLET_DIR="$run_partial" bash "$RUNNER" collect > "$TMP/partial-collect.out" 2>&1 || true
+partial_arch="$(sed -n 's/^ARCHIVE: //p' "$TMP/partial-collect.out")"
+test -n "$partial_arch" && test -f "$partial_arch/.complete"
+refute env GAUNTLET_DIR="$partial_arch" bash "$RUNNER" export-results --dest "$lane_root/inputs/partial-arch" 2> "$TMP/e-part-arch"
+grep -Fq 'incomplete round; missing valid results for: codex' "$TMP/e-part-arch"
+test ! -e "$lane_root/inputs/partial-arch"
+
+# collect --started-only marks unstarted leg in not-run -> export succeeds for the started leg only.
+run_started="$TMP/run-started"
+GAUNTLET_REPO="$TMP/repo" GAUNTLET_DIR="$run_started" bash "$RUNNER" prepare --authorize-provider --base main --profile fast --identity export-started > /dev/null
+ingest_leg "$run_started" claude APPROVE
+GAUNTLET_DIR="$run_started" bash "$RUNNER" collect --started-only > "$TMP/started-collect.out"
+GAUNTLET_DIR="$run_started" bash "$RUNNER" export-results --dest "$lane_root/inputs/started-ok" > /dev/null
+test -f "$lane_root/inputs/started-ok/claude.json" && test ! -e "$lane_root/inputs/started-ok/codex.json"
+
 # Empty results/ and gauntlet-failed.json-only fail closed (even if sentinels exist).
 run_empty="$TMP/run-empty"
 GAUNTLET_REPO="$TMP/repo" GAUNTLET_DIR="$run_empty" bash "$RUNNER" prepare --authorize-provider --base main --profile fast --identity export-empty > /dev/null
 printf 'exit_code=1\n' > "$run_empty/completion/claude.done"; chmod 600 "$run_empty/completion/claude.done"
 printf 'exit_code=1\n' > "$run_empty/completion/codex.done"; chmod 600 "$run_empty/completion/codex.done"
 refute env GAUNTLET_DIR="$run_empty" bash "$RUNNER" export-results --dest "$lane_root/inputs/empty" 2> "$TMP/e-empty"
-grep -Fq 'no valid reviewer result JSON files found' "$TMP/e-empty"
+grep -Fq 'incomplete round; missing valid results for: claude codex' "$TMP/e-empty"
 printf '{"outcome":"all-legs-failed","legs":[]}\n' > "$run_empty/results/gauntlet-failed.json"; chmod 600 "$run_empty/results/gauntlet-failed.json"
 refute env GAUNTLET_DIR="$run_empty" bash "$RUNNER" export-results --dest "$lane_root/inputs/failed-only" 2> "$TMP/e-failedonly"
-grep -Fq 'no valid reviewer result JSON files found' "$TMP/e-failedonly"
+grep -Fq 'incomplete round; missing valid results for: claude codex' "$TMP/e-failedonly"
 
 # 14. Destination safety refusals: inside source run, inside archive root, unignored git worktree,
 # GIT_DIR env poisoning, force-tracked file under ignored dir, private ancestor, group/world-writable ancestor & dest,
@@ -417,6 +465,17 @@ test ! -e "$GAUNTLET_ARCHIVE/exported"
 refute env GAUNTLET_DIR="$archive" bash "$RUNNER" export-results --dest "$TMP/repo/gauntlet-out" 2> "$TMP/e-git"
 grep -Fq 'lies inside a git worktree and is not ignored there' "$TMP/e-git"
 test ! -e "$TMP/repo/gauntlet-out"
+
+# Destination inside .git metadata is refused.
+refute env GAUNTLET_DIR="$archive" bash "$RUNNER" export-results --dest "$TMP/repo/.git/exported" 2> "$TMP/e-gitdir"
+grep -Fq 'lies inside git repository metadata' "$TMP/e-gitdir"
+test ! -e "$TMP/repo/.git/exported"
+
+# Ignored directory whose name starts with '..' (not parent traversal) is allowed.
+printf '..lane-results/\n' >> "$TMP/repo/.gitignore"
+git -C "$TMP/repo" add .gitignore && git -C "$TMP/repo" commit -qm 'ignore ..lane-results'
+GAUNTLET_DIR="$archive" bash "$RUNNER" export-results --dest "$TMP/repo/..lane-results/r1" > /dev/null
+test -f "$TMP/repo/..lane-results/r1/claude.json"
 
 # Inherited GIT_DIR / GIT_WORK_TREE does not confuse worktree detection for outside paths.
 GIT_DIR="$TMP/repo/.git" GIT_WORK_TREE="$TMP/repo" GAUNTLET_DIR="$archive" \

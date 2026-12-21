@@ -433,7 +433,12 @@ workdir() { : "${DOC_GAUNTLET_DIR:?DOC_GAUNTLET_DIR is required for $cmd}"; priv
 with_lifecycle_lock() {
   local dir="$1"; shift
   local lifecycle_guard_path="$dir/locks/lifecycle.lock"
-  if ! mkdir "$lifecycle_guard_path" 2>/dev/null; then fail 'run state is being collected or updated; wait for that command to finish, then retry (or run clean --force if a prior run crashed)'; fi
+  if ! mkdir "$lifecycle_guard_path" 2>/dev/null; then
+    if [[ -d "$lifecycle_guard_path" ]]; then
+      fail "run state is being collected or updated; wait for that command to finish, then retry (if a prior command crashed and none is running, remove $lifecycle_guard_path with rmdir and retry; clean --force discards the scratch run)"
+    fi
+    fail "cannot create lifecycle lock $lifecycle_guard_path"
+  fi
   chmod 700 "$lifecycle_guard_path"
   (
     trap 'rmdir "$lifecycle_guard_path" 2>/dev/null || true' EXIT HUP INT TERM

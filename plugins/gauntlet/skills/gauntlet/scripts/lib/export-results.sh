@@ -8,11 +8,13 @@ export_results() {
   while (($#)); do
     case "$1" in
       --dest)
-        [[ $# -ge 2 && -n "$2" ]] || die 'export-results requires --dest <dir>'
+        [[ -z "$dest" ]] || die 'duplicate --dest option'
+        [[ $# -ge 2 && -n "$2" && "$2" != -* ]] || die 'export-results requires --dest <dir>'
         dest="$2"; shift 2
         ;;
       --reader-group)
-        [[ $# -ge 2 && -n "$2" ]] || die '--reader-group requires a group name'
+        [[ -z "$reader_group" ]] || die 'duplicate --reader-group option'
+        [[ $# -ge 2 && -n "$2" && "$2" != -* ]] || die '--reader-group requires a group name'
         reader_group="$2"; shift 2
         ;;
       *) die "unknown export-results argument: $1" ;;
@@ -28,7 +30,7 @@ import json
 import os
 import pathlib
 import re
-import secrets
+import signal
 import stat
 import subprocess
 import sys
@@ -47,7 +49,19 @@ git_env_strip = {
     "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
     "GIT_SUPER_PREFIX",
+    "GIT_CEILING_DIRECTORIES",
 }
+
+
+def _on_term_signal(signum, _frame):
+    raise SystemExit(128 + signum)
+
+
+for _sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+    try:
+        signal.signal(_sig, _on_term_signal)
+    except (OSError, ValueError):
+        pass
 
 
 def fail(msg):
@@ -230,17 +244,25 @@ def sanitize_envelope(parsed, leg_name, rows, head, digest, disp):
     if not isinstance(engine_cfg, dict):
         fail(f"rows.json is missing configuration for engine {exp_engine}")
     expected_model = engine_cfg.get("model")
-    allowed_transports = {engine_cfg.get("cli_transport"), engine_cfg.get("native_transport")}
+    if not isinstance(expected_model, str) or not expected_model:
+        fail(f"rows.json has invalid model configuration for engine {exp_engine}")
+    allowed_transports = {
+        t for t in (engine_cfg.get("cli_transport"), engine_cfg.get("native_transport"))
+        if isinstance(t, str) and t
+    }
+    if not allowed_transports:
+        fail(f"rows.json has invalid transport configuration for engine {exp_engine}")
+    transport = parsed.get("transport") if isinstance(parsed, dict) else None
     if (
         not isinstance(parsed, dict)
         or parsed.get("engine") != exp_engine
         or parsed.get("model") != expected_model
-        or parsed.get("transport") not in allowed_transports
+        or not isinstance(transport, str)
+        or transport not in allowed_transports
         or parsed.get("scope_sha") != head
         or parsed.get("scope_digest") != digest
         or parsed.get("verdict") not in ("APPROVE", "BLOCK")
         or (exp_group and parsed.get("group") != exp_group)
-        or (not exp_group and "group" in parsed and parsed.get("group") is not None)
     ):
         fail(f"results/{leg_name}.json is not a valid reviewer result envelope")
     findings = parsed.get("findings")
@@ -343,6 +365,8 @@ def read_snapshot(run_fd, run_abs):
         legs = rows.get("legs") or rows.get("engines")
         if not isinstance(legs, list) or not legs or not all(isinstance(leg, str) and leg_re.fullmatch(leg) for leg in legs):
             fail("rows.json does not list valid gauntlet legs")
+        if len(set(legs)) != len(legs):
+            fail("rows.json lists duplicate gauntlet legs")
 
         scope_fd = open_dir_nofollow("scope", "scope directory", dir_fd=run_fd)
         try:
@@ -353,26 +377,28 @@ def read_snapshot(run_fd, run_abs):
         finally:
             os.close(scope_fd)
 
+        not_run = set()
+        try:
+            os.lstat("not-run", dir_fd=run_fd)
+            not_run = set(read_regular_text(run_fd, "not-run", "not-run").split())
+        except FileNotFoundError:
+            pass
+        required_legs = [leg for leg in legs if leg not in not_run]
+
         if is_scratch:
-            not_run = set()
-            try:
-                os.lstat("not-run", dir_fd=run_fd)
-                not_run = set(read_regular_text(run_fd, "not-run", "not-run").split())
-            except FileNotFoundError:
-                pass
             comp_fd = open_dir_nofollow("completion", "completion directory", dir_fd=run_fd)
             try:
                 running = []
                 incomplete = []
-                for leg in legs:
-                    if leg in not_run:
-                        continue
+                for leg in required_legs:
                     done_exists = False
                     try:
                         dst = os.lstat(f"{leg}.done", dir_fd=comp_fd)
                         done_exists = stat.S_ISREG(dst.st_mode) and dst.st_uid == uid
                     except FileNotFoundError:
                         done_exists = False
+                    if done_exists:
+                        continue
 
                     lock_name = f"{leg}.lock"
                     try:
@@ -380,21 +406,23 @@ def read_snapshot(run_fd, run_abs):
                     except FileNotFoundError:
                         lst = None
                     if lst is not None and stat.S_ISDIR(lst.st_mode) and lst.st_uid == uid:
-                        lfd = open_dir_nofollow(lock_name, f"locks/{lock_name}", dir_fd=locks_fd)
                         try:
+                            lfd = open_dir_nofollow(lock_name, f"locks/{lock_name}", dir_fd=locks_fd)
+                        except SystemExit:
+                            lfd = None
+                        if lfd is not None:
                             try:
-                                ptext = read_regular_text(lfd, "pid", f"locks/{lock_name}/pid").strip()
-                                if ptext.isdigit() and pid_alive(int(ptext)):
+                                try:
+                                    ptext = read_regular_text(lfd, "pid", f"locks/{lock_name}/pid").strip()
+                                    if ptext.isdigit() and pid_alive(int(ptext)):
+                                        running.append(leg)
+                                        continue
+                                except SystemExit:
                                     running.append(leg)
                                     continue
-                            except SystemExit:
-                                if not done_exists:
-                                    running.append(leg)
-                                    continue
-                        finally:
-                            os.close(lfd)
-                    if not done_exists:
-                        incomplete.append(leg)
+                            finally:
+                                os.close(lfd)
+                    incomplete.append(leg)
                 if running:
                     fail("refusing to export while legs are running: " + " ".join(running))
                 if incomplete:
@@ -407,7 +435,7 @@ def read_snapshot(run_fd, run_abs):
                 os.close(comp_fd)
 
         disp = load_dispositions(run_fd)
-        allowed_names = {f"{leg}.json" for leg in legs}
+        allowed_names = {f"{leg}.json" for leg in required_legs}
         res_fd = open_dir_nofollow("results", "results directory", dir_fd=run_fd)
         try:
             res_st = os.fstat(res_fd)
@@ -415,6 +443,7 @@ def read_snapshot(run_fd, run_abs):
                 fail("source results directory must be owned by the current user and mode 700")
 
             payloads = []
+            found_legs = set()
             for name in sorted(os.listdir(res_fd)):
                 if name not in allowed_names:
                     continue
@@ -431,6 +460,7 @@ def read_snapshot(run_fd, run_abs):
                     fail(f"results/{name} is not valid JSON")
                 clean_bytes = sanitize_envelope(parsed, name[:-5], rows, head, digest, disp)
                 payloads.append((name, clean_bytes))
+                found_legs.add(name[:-5])
         finally:
             os.close(res_fd)
     finally:
@@ -442,6 +472,9 @@ def read_snapshot(run_fd, run_abs):
         if locks_fd is not None:
             os.close(locks_fd)
 
+    missing_legs = [leg for leg in required_legs if leg not in found_legs]
+    if missing_legs:
+        fail("refusing to export incomplete round; missing valid results for: " + " ".join(missing_legs))
     if not payloads:
         fail(f"no valid reviewer result JSON files found in {run_abs}/results")
     return payloads
@@ -449,8 +482,9 @@ def read_snapshot(run_fd, run_abs):
 
 def git_check_destination(real_anc, real_dest, payload_names):
     clean_env = {k: v for k, v in os.environ.items() if k not in git_env_strip}
+    clean_env["LC_ALL"] = "C"
     probe = subprocess.run(
-        ["git", "-C", real_anc, "rev-parse", "--is-inside-work-tree"],
+        ["git", "-C", real_anc, "rev-parse", "--is-inside-work-tree", "--is-inside-git-dir"],
         capture_output=True,
         text=True,
         env=clean_env,
@@ -459,7 +493,12 @@ def git_check_destination(real_anc, real_dest, payload_names):
         if "not a git repository" in (probe.stderr or "").lower():
             return
         fail(f"git worktree check failed for {real_anc}: {(probe.stderr or '').strip()}")
-    if probe.stdout.strip() != "true":
+    probe_lines = [line.strip() for line in (probe.stdout or "").splitlines() if line.strip()]
+    inside_wt = probe_lines[0] == "true" if len(probe_lines) >= 1 else False
+    inside_gd = probe_lines[1] == "true" if len(probe_lines) >= 2 else False
+    if inside_gd:
+        fail(f"export destination {real_dest} lies inside git repository metadata; choose a folder outside .git")
+    if not inside_wt:
         return
     top_proc = subprocess.run(
         ["git", "-C", real_anc, "rev-parse", "--show-toplevel"],
@@ -471,11 +510,14 @@ def git_check_destination(real_anc, real_dest, payload_names):
         fail(f"git worktree root check failed for {real_anc}")
     top = os.path.realpath(top_proc.stdout.strip())
     rel_dest = os.path.relpath(real_dest, top)
-    if rel_dest == "." or rel_dest.startswith(".."):
+    rel_parts = pathlib.PurePosixPath(rel_dest).parts
+    if rel_dest == "." or (rel_parts and rel_parts[0] == ".."):
         fail(
             f"export destination {real_dest} lies inside a git worktree and is not ignored there; "
             "choose a lane folder outside the repository"
         )
+    if ".git" in rel_parts:
+        fail(f"export destination {real_dest} lies inside git repository metadata; choose a folder outside .git")
     # Refuse if any destination file path is force-tracked beneath an ignored directory.
     targets = [os.path.join(rel_dest, name) for name in payload_names]
     tracked = subprocess.run(
@@ -665,18 +707,29 @@ try:
             parent_fd = next_fd
 
         leaf_name = missing_parts[-1]
-        stage_name = f".export-staging-{secrets.token_hex(6)}"
-        os.mkdir(stage_name, 0o700, dir_fd=parent_fd)
-        stage_fd = None
+        # Verify anc_path still resolves to the exact ancestor directory validated by git_check_destination.
+        if len(missing_parts) == 1:
+            pst = os.fstat(parent_fd)
+            if (pst.st_dev, pst.st_ino) != (anc_st.st_dev, anc_st.st_ino):
+                fail(f"destination ancestor changed during validation: {anc_path}")
+        # Atomic no-replace creation at mode 0700: refuses any competing directory (even empty) and keeps
+        # in-progress files unreachable to the reader group until final chmod.
+        try:
+            os.mkdir(leaf_name, 0o700, dir_fd=parent_fd)
+        except FileExistsError:
+            fail(f"export destination {dest_abs} already exists; use a fresh per-round subdirectory")
+        except OSError as exc:
+            fail(f"cannot create export destination {dest_abs}: {exc.strerror or exc}")
+        leaf_fd = None
         published = False
         try:
-            stage_fd = open_dir_nofollow(stage_name, "staging directory", dir_fd=parent_fd)
+            leaf_fd = open_dir_nofollow(leaf_name, "export destination", dir_fd=parent_fd)
             for name, content_bytes in payloads:
                 ffd = os.open(
                     name,
                     os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
                     0o600,
-                    dir_fd=stage_fd,
+                    dir_fd=leaf_fd,
                 )
                 try:
                     write_all(ffd, content_bytes)
@@ -685,25 +738,22 @@ try:
                     os.fchmod(ffd, 0o640)
                 finally:
                     os.close(ffd)
-            os.fchown(stage_fd, -1, target_gid)
-            os.fchmod(stage_fd, dir_mode)
-            os.close(stage_fd)
-            stage_fd = None
-
+            os.fchown(leaf_fd, -1, target_gid)
+            os.fchmod(leaf_fd, dir_mode)
             try:
-                os.rename(stage_name, leaf_name, src_dir_fd=parent_fd, dst_dir_fd=parent_fd)
-                published = True
-            except OSError as exc:
-                fail(
-                    f"export destination {dest_abs} could not be published atomically "
-                    f"(already exists or parent busy): {exc.strerror or exc}"
-                )
+                os.fsync(leaf_fd)
+                os.fsync(parent_fd)
+            except OSError:
+                pass
+            os.close(leaf_fd)
+            leaf_fd = None
+            published = True
         finally:
-            if stage_fd is not None:
-                os.close(stage_fd)
+            if leaf_fd is not None:
+                os.close(leaf_fd)
             if not published:
                 try:
-                    cleanup_fd = open_dir_nofollow(stage_name, "staging cleanup", dir_fd=parent_fd)
+                    cleanup_fd = open_dir_nofollow(leaf_name, "destination cleanup", dir_fd=parent_fd)
                     try:
                         for leftover in os.listdir(cleanup_fd):
                             try:
@@ -712,7 +762,7 @@ try:
                                 pass
                     finally:
                         os.close(cleanup_fd)
-                    os.rmdir(stage_name, dir_fd=parent_fd)
+                    os.rmdir(leaf_name, dir_fd=parent_fd)
                 except (OSError, SystemExit):
                     pass
     finally:
