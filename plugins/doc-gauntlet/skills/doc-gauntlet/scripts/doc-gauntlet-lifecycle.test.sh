@@ -141,11 +141,17 @@ for shim in "$TMP/bin-failzstd" "$TMP/bin-badverify"; do
   cmp -s "$run/raw-breadth-coherence.txt" "$archive/raw/raw-breadth-coherence.txt"
 done
 rm -rf "$archive" && mv "$archive.ok" "$archive"
-# Ordinary clean respects the lifecycle lock held by collect.
+# Ordinary clean respects the lifecycle lock held by collect, and names clean --force for stale locks.
 mkdir -p "$run/locks/lifecycle.lock"
 if DOC_GAUNTLET_DIR="$run" bash "$RUNNER" clean 2> "$TMP/clean-locked.err"; then exit 1; fi
+grep -q 'clean --force' "$TMP/clean-locked.err"
 test -d "$run"
 rmdir "$run/locks/lifecycle.lock"
+# Forced clean refuses a directory without a valid run marker and leaves its contents intact.
+mkdir -p "$TMP/not-a-run" && chmod 700 "$TMP/not-a-run"
+printf 'keep\n' > "$TMP/not-a-run/precious.txt"
+if DOC_GAUNTLET_DIR="$TMP/not-a-run" bash "$RUNNER" clean --force 2> "$TMP/not-a-run.err"; then exit 1; fi
+test -f "$TMP/not-a-run/precious.txt"
 test -f "$archive/scope/document.snapshot"
 test -f "$archive/source-document.path"
 test -f "$archive/repository.path"

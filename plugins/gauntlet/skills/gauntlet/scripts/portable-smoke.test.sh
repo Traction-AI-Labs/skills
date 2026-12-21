@@ -9,10 +9,12 @@ for file in SKILL.md LICENSE references/compatibility.md references/reviewer-con
 done
 test -x "$SCRIPT_DIR/gauntlet.sh"
 bash -n "$SCRIPT_DIR/gauntlet.sh"
+bash -n "$SCRIPT_DIR/lib/export-results.sh"
 bash "$SCRIPT_DIR/gauntlet-v2.test.sh"
 bash "$SCRIPT_DIR/round-gate.test.sh"
 bash "$SCRIPT_DIR/approvals.test.sh"
 bash "$SCRIPT_DIR/gauntlet-lifecycle.test.sh"
+bash "$SCRIPT_DIR/export-results.test.sh"
 
 # The portable package has no registry or host lifecycle contract.
 if grep -En 'deadline_ns|completed_at_ns|transport-selection|begin-native|order_started_at' "$SCRIPT_DIR/gauntlet.sh"; then

@@ -1,5 +1,10 @@
 # Changelog
 
+- **gauntlet 0.8.5 and doc-gauntlet 0.7.5** (22 December 2026). Added `gauntlet.sh export-results` (`lib/export-results.sh`
+  and `export-results.test.sh`) to export a completed round's validated `results/<leg>.json` files atomically with `0640`
+  permissions while leaving the source run and archive mode `700`. Hardened `doc-gauntlet.sh` `workdir()` error
+  propagation so `clean --force` refuses directories without a valid run marker and added a stale-lock `clean --force`
+  hint and lifecycle tests. No prompt text or skill wording changes.
 - **gauntlet 0.8.4 and doc-gauntlet 0.7.4** (21 December 2026). Archived `raw/` transcripts and diagnostics are now
   compressed in place with `zstd` (keeping `legs.jsonl` plain, verifying each `.zst` before removing the original, and
   falling back cleanly to uncompressed files when `zstd` is unavailable or fails). No prompt text or skill wording

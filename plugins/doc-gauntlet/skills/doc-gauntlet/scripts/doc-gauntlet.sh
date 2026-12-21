@@ -429,11 +429,11 @@ if stat.S_ISLNK(m.st_mode) or not stat.S_ISREG(m.st_mode) or stat.S_IMODE(m.st_m
 if open(os.path.join(p,'.doc-gauntlet-run')).read() != 'doc-gauntlet-run\n': raise SystemExit('invalid document-gauntlet run marker')
 PY
 }
-workdir() { : "${DOC_GAUNTLET_DIR:?DOC_GAUNTLET_DIR is required for $cmd}"; private_dir "$DOC_GAUNTLET_DIR"; printf '%s\n' "$DOC_GAUNTLET_DIR"; }
+workdir() { : "${DOC_GAUNTLET_DIR:?DOC_GAUNTLET_DIR is required for $cmd}"; private_dir "$DOC_GAUNTLET_DIR" || return 1; printf '%s\n' "$DOC_GAUNTLET_DIR"; }
 with_lifecycle_lock() {
   local dir="$1"; shift
   local lifecycle_guard_path="$dir/locks/lifecycle.lock"
-  if ! mkdir "$lifecycle_guard_path" 2>/dev/null; then fail 'run state is being collected or updated; wait for that command to finish, then retry'; fi
+  if ! mkdir "$lifecycle_guard_path" 2>/dev/null; then fail 'run state is being collected or updated; wait for that command to finish, then retry (or run clean --force if a prior run crashed)'; fi
   chmod 700 "$lifecycle_guard_path"
   (
     trap 'rmdir "$lifecycle_guard_path" 2>/dev/null || true' EXIT HUP INT TERM

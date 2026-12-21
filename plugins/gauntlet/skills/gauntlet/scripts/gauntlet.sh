@@ -15,6 +15,8 @@ source "$SCRIPT_DIR/lib/secret-path.sh"
 source "$SCRIPT_DIR/lib/round-gate.sh"
 # shellcheck source=lib/approvals.sh
 source "$SCRIPT_DIR/lib/approvals.sh"
+# shellcheck source=lib/export-results.sh
+source "$SCRIPT_DIR/lib/export-results.sh"
 
 COMMAND="${1:-help}"; shift || true
 REPO="${GAUNTLET_REPO:-}"
@@ -35,6 +37,7 @@ Usage:
   GAUNTLET_DIR=<run> gauntlet.sh collect [--started-only]
   GAUNTLET_DIR=<run> gauntlet.sh dispose --engine ENG [--group NAME] --finding N --action drop|downgrade
                        [--to SEVERITY] --reason TEXT --test COMMAND
+  GAUNTLET_DIR=<run-or-archive> gauntlet.sh export-results --dest <dir> [--reader-group GROUP]
   GAUNTLET_DIR=<run> gauntlet.sh clean [--force]
   --override-round-budget and --supersedes are accepted and ignored.
   prepare refuses a second round on new content for an identity (22 Nov 2026): a retry of the same content,
@@ -1332,6 +1335,7 @@ case "$COMMAND" in
   ingest) assert_private_run; ingest "$@" ;;
   collect) collect "$@" ;;
   dispose) dispose "$@" ;;
+  export-results) export_results "$@" ;;
   clean) clean "$@" ;;
   help|-h|--help) usage ;;
   *) usage >&2; exit 2 ;;
