@@ -141,11 +141,23 @@ for shim in "$TMP/bin-failzstd" "$TMP/bin-badverify"; do
   cmp -s "$run/raw-breadth-coherence.txt" "$archive/raw/raw-breadth-coherence.txt"
 done
 rm -rf "$archive" && mv "$archive.ok" "$archive"
-# Ordinary clean respects the lifecycle lock held by collect.
+# Ordinary clean respects the lifecycle lock held by collect, names rmdir for stale lock recovery without discarding results, and distinguishes a missing locks directory.
 mkdir -p "$run/locks/lifecycle.lock"
 if DOC_GAUNTLET_DIR="$run" bash "$RUNNER" clean 2> "$TMP/clean-locked.err"; then exit 1; fi
+grep -q 'rmdir' "$TMP/clean-locked.err"
 test -d "$run"
 rmdir "$run/locks/lifecycle.lock"
+# Missing locks directory reports lock-creation failure with no deletion hint.
+mv "$run/locks" "$run/locks.bak"
+if DOC_GAUNTLET_DIR="$run" bash "$RUNNER" clean 2> "$TMP/clean-nolocks.err"; then exit 1; fi
+grep -q 'cannot create lifecycle lock' "$TMP/clean-nolocks.err"
+if grep -q 'clean --force' "$TMP/clean-nolocks.err"; then exit 1; fi
+mv "$run/locks.bak" "$run/locks"
+# Forced clean refuses a directory without a valid run marker and leaves its contents intact.
+mkdir -p "$TMP/not-a-run" && chmod 700 "$TMP/not-a-run"
+printf 'keep\n' > "$TMP/not-a-run/precious.txt"
+if DOC_GAUNTLET_DIR="$TMP/not-a-run" bash "$RUNNER" clean --force 2> "$TMP/not-a-run.err"; then exit 1; fi
+test -f "$TMP/not-a-run/precious.txt"
 test -f "$archive/scope/document.snapshot"
 test -f "$archive/source-document.path"
 test -f "$archive/repository.path"
