@@ -36,7 +36,7 @@ Ask for a report, a plan or a write-up as you normally would. Claude writes it a
 To build one by hand:
 
 ```
-uv run plugins/reading-page/skills/reading-page/scripts/build.py report.md --author "Claude" --status "Draft"
+uv run plugins/reading-page/skills/reading-page/scripts/build.py report.md --author "Claude"
 ```
 
 Tests for the build script: `uv run plugins/reading-page/skills/reading-page/scripts/test_build.py`.

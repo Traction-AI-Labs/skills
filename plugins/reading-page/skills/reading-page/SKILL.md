@@ -21,33 +21,38 @@ also needs rulings links to its ruling page from a decision callout); call prep 
 
 1. Write the report as markdown beside where it belongs (the project's repo: `research/`, the
    plan or status folder). The markdown stays the agent record and goes in git.
+   Open it with front matter that says whether the page needs the reader (below): `status: reference`, or
+   `status: live` with `what_you_do: <one line>`.
 2. Build the page beside it, same name, `.html`:
    ```bash
-   uv run <skill-dir>/scripts/build.py <report>.md \
-     --author "Claude" --status "Research complete"
+   uv run <skill-dir>/scripts/build.py <report>.md --author "Claude"
    ```
    `<skill-dir>` is the folder holding this SKILL.md. Output defaults to `<report>.html`. Dependencies are pinned in the script header (PEP 723),
    so `uv run` needs nothing installed. Optional `--title`, `--date YYYY-MM-DD`, `--template`;
-   front matter (`title`, `date`, `author`, `status`) works too; `status` also sets the page state, which every
-   new page needs (below).
-3. Check it before they see it (below), commit both files, then `open <report>.html` and say in
-   the message which page is open. They never get "read X.md".
+   front matter (`title`, `date`, `author`, `status`) works too. Only front matter sets the page state that every new
+   page needs: the `--status` option is a plain label in the header, so `--status live` gives no banner.
+3. Check it before they see it (below), commit both files, then open it (`open` on macOS, `xdg-open` on Linux, `start` on Windows) and say in
+   the message which page is open. If it can't be opened on their screen, give the full path to the `.html` and say
+   so. They never get "read X.md".
 
 **In the Claude app** (claude.ai or Claude Desktop, with no project folder on the reader's computer), the steps are:
 
-1. Write the markdown to a working file. There is no repository, so nothing is committed.
+1. Write the markdown to a working file, with the same `status` front matter. There is no repository, so nothing is
+   committed.
 2. Install the packages the script header lists with `pip install`, then build with
-   `python3 <skill-dir>/scripts/build.py <report>.md --author "Claude"`. If the packages can't be installed, copy
-   `references/template.html` and replace the sample text between each pair of `<!--@name-->` and `<!--/@name-->`
-   markers (contents, title, standfirst, details, body), and the `<title>`, keeping the template's own classes.
+   `python3 <skill-dir>/scripts/build.py <report>.md --author "Claude"`. If the packages can't be installed, fill
+   the template by hand instead ("Hand-built pages", below).
 3. Read the built page's text once against the markdown, since the browser check below needs a tool the app doesn't
    have. Then show the page as an HTML artifact, or as a file to download where artifacts are off, and say in one line
    that it is the page to read. Don't run `open`, and don't tell the reader to run anything.
 
+To replace a page there, show the new version and say in one line which page it replaces. The `replaced` states below
+link to a file beside the page, which the app doesn't have.
+
 ## Say whether the page needs the reader
 
 Every new page says whether it needs the reader: `status: live` with `what_you_do` when it asks anything of them (a
-decision, a reply, a check), `status: reference` when it does not. Front matter `status` sets a banner above the
+reply, a check, or a ruling on a linked ruling page), `status: reference` when it does not. Front matter `status` sets a banner above the
 title, written into the HTML so it shows without scripts:
 
 | `status` | Banner | Also needs |
@@ -149,8 +154,16 @@ the templates" in that skill).
 
 For something markdown cannot express, copy `references/template.html` and replace only the
 marked regions (`<title>`, `@title`, `@standfirst`, `@meta`, `@toc`, `@body`, and `@state`). Every new page needs a
-state. A hand-built page takes only `live` or `reference`: build a one-line markdown stub with that front matter,
-copy its `@state` region, and put the same `data-page-state="live"` (or `"reference"`) on the `<html>` tag. A
+state. A hand-built page takes only `live` or `reference`: put this between the `@state` markers, and the same
+`data-page-state="reference"` on the `<html>` tag. For `live`, change both to `live`, the mark to `!`, the heading to
+"This needs you" and the detail to what they must do.
+
+```html
+<section class="tp-pstate" id="tp-pstate" data-state="reference" aria-labelledby="tp-pstate-head"><span class="tp-pstate-glyph" aria-hidden="true">✓</span><div class="tp-pstate-text"><p class="tp-pstate-head" id="tp-pstate-head">Nothing needed from you</p><p class="tp-pstate-detail">Here for reference only.</p></div></section>
+```
+
+Nothing escapes the text for you here: write `&`, `<` and `>` from the report as `&amp;`, `&lt;` and `&gt;`, link only
+to http(s), mailto, relative or `#` addresses, and never load a remote image or paste HTML from a source. A
 `replaced` or `partly-replaced` page folds its old body and marks its sections, which only `build.py` does: rebuild
 it from markdown with `build.py`. Fill `@toc` with the
 same static list `build.py` writes (one link per h2 and h3, in order), so the contents still show
