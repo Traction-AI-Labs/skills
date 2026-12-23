@@ -1,5 +1,8 @@
 # Changelog
 
+- **reading-page 0.3.5** (24 December 2026). Steps for the Claude app, where there is no repository, `uv` or local
+  browser: build with plain Python, or fill the template by hand if packages can't be installed, then show the page as
+  an artifact. Nothing changes in Claude Code.
 - **gauntlet 0.8.5 and doc-gauntlet 0.7.5** (22 December 2026). Added `gauntlet.sh export-results` (`lib/export-results.sh`
   and `export-results.test.sh`) to export a completed round's validated `results/<leg>.json` files atomically with `0640`
   permissions while leaving the source run and archive mode `700`. Hardened `doc-gauntlet.sh` `workdir()` error

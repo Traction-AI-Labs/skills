@@ -68,8 +68,8 @@
     }
   },
   "reading-page": {
-    "checked_at_version": "0.3.4",
-    "reason": "0.3.4 adds a build-time refusal when a live page's what_you_do says nothing is asked; the example page rendered in the picture is unchanged",
+    "checked_at_version": "0.3.5",
+    "reason": "only SKILL.md gained Claude app steps; the picture's inputs are unchanged",
     "inputs": {
       "docs/examples/reading-page/flaky-test.md": "9ab7dc04873f95bb1002be515932d8fdf0f81a7cc5779c44dbd69f3f156fb367",
       "plugins/reading-page/skills/reading-page/scripts/build.py": "a389dc3914bc4d23d7fe440bc39c5eeaca6dca8d2a3351e4d4be6ef01f800034",

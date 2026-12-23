@@ -33,6 +33,17 @@ also needs rulings links to its ruling page from a decision callout); call prep 
 3. Check it before they see it (below), commit both files, then `open <report>.html` and say in
    the message which page is open. They never get "read X.md".
 
+**In the Claude app** (claude.ai or Claude Desktop, with no project folder on the reader's computer), the steps are:
+
+1. Write the markdown to a working file. There is no repository, so nothing is committed.
+2. Install the packages the script header lists with `pip install`, then build with
+   `python3 <skill-dir>/scripts/build.py <report>.md --author "Claude"`. If the packages can't be installed, copy
+   `references/template.html` and replace the sample text between each pair of `<!--@name-->` and `<!--/@name-->`
+   markers (contents, title, standfirst, details, body), and the `<title>`, keeping the template's own classes.
+3. Read the built page's text once against the markdown, since the browser check below needs a tool the app doesn't
+   have. Then show the page as an HTML artifact, or as a file to download where artifacts are off, and say in one line
+   that it is the page to read. Don't run `open`, and don't tell the reader to run anything.
+
 ## Say whether the page needs the reader
 
 Every new page says whether it needs the reader: `status: live` with `what_you_do` when it asks anything of them (a
