@@ -64,8 +64,8 @@ refused (see `design` below).
      as something they must open.
    - `text` (optional): when the card approves something going out (an email, a comment, a reply), the
      exact words, so they never have to open a file to see them. Shown collapsed under the question;
-     `textLabel` renames the toggle and `textOpen: true` shows it open. Set it whenever the pick sends
-     the words, so they are on screen when the pick is accepted.
+     `textLabel` renames the toggle and `textOpen: true` shows it open. Whenever the pick sends the
+     words, set both `text` and `textOpen: true`, so they are on screen when the pick is accepted.
    - `frames` (optional): `[{src, cap}, ...]`, pictures of what each option looks like (design frames,
      screenshots). Thumbnails sit under the question and enlarge on click, with arrow keys between them.
      `src` is a `data:image/...` URI (keeps the file self-contained) or a plain relative path beside the
@@ -99,7 +99,7 @@ refused (see `design` below).
    already saved (a page given a new state at the same path) shows the saved count instead. Copy any picture files with the page, at the same relative paths. With
    a shell but no browser, the extracted scripts must at least pass `node --check`. Without a shell,
    read the data through once for unbalanced quotes and brackets.
-4. Show it. Follow any workspace page-delivery rules; for a direct local handoff, open the file (`open "<file>.html"` on macOS, `xdg-open "<file>.html"` in a Linux desktop session, `start "" "<file>.html"` in Windows Command Prompt, or give the full path if no desktop session is available) and lead your message with one line: the page is open (or where it is), and how many cards.
+4. Show it. Follow any workspace page-delivery rules; for a direct local handoff, open the file (`open "<file>.html"` on macOS, `xdg-open "<file>.html"` in a Linux desktop session, `start "" "<file>.html"` in Windows Command Prompt; if opening is unavailable, give the full path when the reader can access that filesystem, or otherwise deliver via the workspace route, attach the self-contained HTML, or share a readable link) and lead your message with one line: the page is open (or where it is), and how many cards.
    In the Claude app, the artifact or standalone `.html` download is the page; say so in one line above it.
 
 ## One card per decision
@@ -180,7 +180,7 @@ lines on.
 A line whose note asks a question is not yet a go, whatever option it picks: answer the question in plain
 words, saying what it means for the decision (that this is new work, what it costs, that the earlier work
 did not cover it), and act only after they reply. A line passed on to another thread carries its question,
-and that thread waits too. Treat a ruling on an outward message (especially when confirmed via "Accept all picks" with a collapsed draft) as draft approval only unless the user explicitly confirmed sending that exact message.
+and that thread waits too. For an outward message card, a pick confirmed via "Accept all picks" is always draft approval only — ask once in chat with the exact text and recipient before sending; an individually clicked card with `textOpen: true` showing the exact words and recipient authorises sending only if the workspace's own send rules allow it (otherwise confirm in chat first).
 
 ## Threads variant: open questions with answers
 

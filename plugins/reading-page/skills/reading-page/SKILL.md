@@ -20,7 +20,7 @@ also needs rulings links to its ruling page from a decision callout); call prep 
 ## Build it
 
 1. Write the report as markdown beside where it belongs (the project's repo: `research/`, the
-   plan or status folder). The markdown stays the agent record and goes in git.
+   plan or status folder; use a private repo or folder when a client or third party can read that repo). The markdown stays the agent record and goes in git.
    Open it with front matter that says whether the page needs the reader (below): `status: reference`, or
    `status: live` with `what_you_do: <one line>`.
 2. Build the page beside it, same name, `.html`:
@@ -31,9 +31,8 @@ also needs rulings links to its ruling page from a decision callout); call prep 
    so `uv run` needs nothing installed. Optional `--title`, `--date YYYY-MM-DD`, `--template`;
    front matter (`title`, `date`, `author`, `status`) works too. Only front matter sets the page state that every new
    page needs: the `--status` option is a plain label in the header, so `--status live` gives no banner.
-3. Check it before they see it (below), commit both files, then follow any workspace page-delivery rules for opening or queueing it; for a direct local handoff, open it (`open "<report>.html"` on macOS, `xdg-open "<report>.html"` in a Linux desktop session, `start "" "<report>.html"` in Windows Command Prompt) and say in
-   the message which page is open. If opening is unavailable or disallowed (e.g. a headless server with no desktop session), give the full path to the `.html` and say
-   so. They never get "read X.md".
+3. Check it before they see it (below), commit both files there, then follow any workspace page-delivery rules for opening or queueing it; for a direct local handoff, open it (`open "<report>.html"` on macOS, `xdg-open "<report>.html"` in a Linux desktop session, `start "" "<report>.html"` in Windows Command Prompt) and say in
+   the message which page is open. If opening is unavailable or disallowed, give the full path when the reader can access that filesystem, or otherwise deliver via the workspace delivery route, attach the self-contained HTML, or provide a link the reader can open. They never get "read X.md".
 
 **In the Claude app** (claude.ai or Claude Desktop, with no project folder on the reader's computer), the steps are:
 
@@ -68,7 +67,7 @@ value stays the free-text label in the header, as before; a page with no `status
 words are reserved in any case (`status: Live` is `live`): an older page that used one as a label needs the new fields
 when it is rebuilt. When a page is
 replaced, rebuild it with the new front matter in the same commit as its replacement and show it again as step 3
-says, or they keep seeing the old page.
+says, or they keep seeing the old page. When the reader completes what a `live` page asked, rebuild it at the same path with `status: reference` and `why` noting what was done and when, drop `what_you_do`, and deliver it again as step 3 says.
 
 On a `partly-replaced` page the opening (everything above the first `##`) is a section called `Opening` and footnotes
 are `Notes`; name them in `still_stands` to keep them. Each entry must name exactly one section (use its number when a

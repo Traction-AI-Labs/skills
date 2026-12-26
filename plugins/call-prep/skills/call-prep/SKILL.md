@@ -12,7 +12,7 @@ plus short italic stage directions. The caller reads it live, on the call, off a
 to say in the moment, which is exactly when they can't.
 
 **Format: one interactive HTML page per call.** Copy `references/prep-template.html` and replace every
-`{{…}}` between its PREP markers and in `<title>` (the comment at its top lists the classes): a sticky
+`{{…}}` between its PREP markers and in `<title>` (the comment at its top lists the classes); HTML-escape all inserted text (`&` as `&amp;`, `<` as `&lt;`, `>` as `&gt;`, and quotes inside attributes), copy boxes included, and never paste raw HTML from a source: a sticky
 header with the guard line and key legend (update it to the real beat count), the clock's `data-start`
 (an ISO time with the UTC offset in force on the call's date) and `data-mins`, one section per beat.
 The page's script marks the current beat in the nav and gives single keys: digits for beats, `s` send,
@@ -101,7 +101,7 @@ caller exposed on the call and with work to do after it.
 ## The shape
 
 **Two sizes.** A routine internal or briefing call gets the core: header, guard line if anything is
-off limits, script, "Answer if asked" when beats overflow into it, "After the call". A client call, a
+off limits, "What you send" panel, script, "Answer if asked" when beats overflow into it, "After the call". A client call, a
 pricing or negotiation call, or a counterpart who pushed back last time gets the full shape: the core,
 every section below whose condition the call meets, and the backing detail.
 
@@ -236,7 +236,7 @@ own counts is not a review.
 ## Handing it over
 
 First, every send during the call, one line per send in beat order ("Beat 3: paste the session message into the
-meeting chat; the copy box is in the beat"), from the list `check_prep.py` prints, or "No sends during the call".
+meeting chat; the copy box is in the beat"), from `check_prep.py` plus manual verification (when the checker is unavailable, build the list from the verified `.act` send actions in the page), or "No sends during the call" only when that list is empty.
 Next, what the caller sends and whether it is ready, as a count. Then the path (and confirm it is open) or the artifact, the guard line (or that nothing is off
 limits), the beat headings, and whether a review ran. Not the whole script; they open the page. Flag
 anything you could not verify against a source, and anything the caller still owes that the call
@@ -248,7 +248,7 @@ depends on (a message they said they'd send, a decision not yet made).
 |---|---|
 | A numbered list of topics with "confirm it", "ask them to drop it" in the same line | A quoted sentence per topic, the instruction in italics on its own line |
 | Several asks in one beat as "First… Second…" in a quoted paragraph, fallbacks interleaved | Bold sub-items (7a, 7b, 7c), each with its own fallback beneath, listed in one italic line at the top of the beat |
-| Script buried under context tables | Script first; only the header, per-person lines and guard line above it |
+| Script buried under context tables | Script first; only the header, per-person lines, guard line and "What you send" panel above it |
 | Ten beats for a twenty-minute call | Five to seven; overflow to "Answer if asked" |
 | "15:00 today" written from conversation memory | Clock plus the calendar event, every time |
 | Times, dates or addresses spelled out ("seven o'clock", "the fourteenth", "name at example dot com") | Write them as in a message; expand only notation nobody says as written |
