@@ -31,8 +31,8 @@ also needs rulings links to its ruling page from a decision callout); call prep 
    so `uv run` needs nothing installed. Optional `--title`, `--date YYYY-MM-DD`, `--template`;
    front matter (`title`, `date`, `author`, `status`) works too. Only front matter sets the page state that every new
    page needs: the `--status` option is a plain label in the header, so `--status live` gives no banner.
-3. Check it before they see it (below), commit both files, then open it (`open` on macOS, `xdg-open` on Linux, `start` on Windows) and say in
-   the message which page is open. If it can't be opened on their screen, give the full path to the `.html` and say
+3. Check it before they see it (below), commit both files, then follow any workspace page-delivery rules for opening or queueing it; for a direct local handoff, open it (`open "<report>.html"` on macOS, `xdg-open "<report>.html"` in a Linux desktop session, `start "" "<report>.html"` in Windows Command Prompt) and say in
+   the message which page is open. If opening is unavailable or disallowed (e.g. a headless server with no desktop session), give the full path to the `.html` and say
    so. They never get "read X.md".
 
 **In the Claude app** (claude.ai or Claude Desktop, with no project folder on the reader's computer), the steps are:
@@ -109,7 +109,7 @@ things. Put raw evidence under a Sources or Evidence heading so it folds away.
 
 ## Check before they see it
 
-Headless only, never on the reader's screen. `scripts/browser_check.sh <page>.html` (needs
+Headless only, never on the reader's screen. Include at least one H2 or H3 section heading so the build produces a non-empty contents list (`browser_check.sh` requires a non-empty contents list). `scripts/browser_check.sh <page>.html` (needs
 `agent-browser`) loads the page at phone width with JavaScript off and on, loads it at desktop
 width and resizes it to phone width without a reload (nothing may cover the title or standfirst while
 the window narrows or after), and checks the contents, links, ids, the phone bar, sideways overflow,
@@ -171,3 +171,5 @@ where scripts do not run, such as an iPhone Quick Look preview; an empty `@toc` 
 script only when JavaScript runs. Prefer `build.py` whenever markdown can express the page. The demo body in the
 template shows every component's markup; the script at the bottom builds the contents,
 scroll-spy, copy buttons, sorting and phone cards from whatever is in the article.
+
+Outside facts checked: 2026-12-26, https://docs.astral.sh/uv/guides/scripts/, https://portland.freedesktop.org/doc/xdg-open.html, https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them, https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude

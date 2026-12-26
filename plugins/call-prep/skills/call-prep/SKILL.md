@@ -20,13 +20,10 @@ The page's script marks the current beat in the nav and gives single keys: digit
 `-`/`=` script size, `t` call clock, `g` hides the guard line. Large serif quoted lines, persistent
 checkboxes for a decision rule, status pills for a multi-part call. Delete the sections the call does
 not use, with their nav links and keys. Before handing it over, run
-`python3 scripts/check_prep.py <prep>.html` from this skill's folder: it must print `ok` and exit 0. It fails a page
-with a `{{` placeholder left in or the send mistakes rule 7 under "Everything the call promises is ready before the
-call" lists, and lists the sends during the call by beat for the handover. In the Claude app, where no script runs, make
-the same checks by reading the page. The look is shared with `ruling-page` and `reading-page`: no
+`python3 scripts/check_prep.py <prep>.html` from this skill's folder: it must print `ok` and exit 0. It flags `{{` placeholders and common send mistakes from rule 7 under "Everything the call promises is ready before the call" and lists sends during the call by beat for the handover; after it passes, still match every live send to its cue, exact item, destination and panel entry, verify visibility in the rendered page, and verify every `data-sent-before` against the original send. In the Claude app, run the checker in Claude's code environment when available; otherwise make the same checks by reading the page. The look is shared with `ruling-page` and `reading-page`: no
 one-sided accents (never a border, shadow or bar down one side of a box); after a template change, run
 the checks in `ruling-page` ("Changing the templates"). In Claude Code, write the file and open it for
-the caller. **In the Claude app**, show the filled template as an HTML artifact. The HTML is the only copy:
+the caller. **In the Claude app**, deliver the filled template as an HTML artifact or standalone `.html` download (if the app cannot deliver it, state that limitation). The HTML is the only copy:
 no markdown mirror, because mirrors drift.
 
 **The prep window is never screen-shared.** The guard line names what the counterpart must not see.
@@ -99,10 +96,7 @@ caller exposed on the call and with work to do after it.
      the caller says. A line about something sent before the call carries `data-sent-before`
      saying where and when it went, checked in the channel or sent mail, never assumed.
    - The panel lists each send during the call too, by beat ("During the call, beat 3"), pointing at the beat.
-   - `scripts/check_prep.py` fails a sent line it recognises with no send action before it, a send action outside
-     a beat or "Answer if asked", one with no content, Copy button or "Send now" line, a direction to send with no
-     send action straight after it, and a pointer to a key for content. It recognises common phrasings, not every one, so placing
-     each send is still the author's job.
+   - `scripts/check_prep.py` flags placeholders and common send mistakes it recognises (a sent line with no send action before it, a send action outside a beat or "Answer if asked", one with no content, Copy button or "Send now" line, a direction to send with no send action straight after it, and a pointer to a key for content). After it passes, manually match every live send to its cue, exact item, destination and panel entry, check visibility in the rendered page, and verify every `data-sent-before` against the original send.
 
 ## The shape
 
@@ -270,3 +264,5 @@ depends on (a message they said they'd send, a decision not yet made).
 | The full shape, state table and all, for a fifteen-minute internal sync | Core only |
 | A markdown prep, or an HTML one plus a markdown mirror | One HTML page from the template |
 | Updating a prep for part 2 by rewriting it | Keep part 1's beats, turning each of part 1's send actions into a plain line saying when it went (and `data-sent-before` on any quoted line about it), so the check and the handover list only tonight's sends; add status pills (`done`, `now`, `part`) and a note of what part 1 covered; put tonight's section first in both the page and the nav, and move the digit keys (`data-key`) to tonight's beats; give tonight's beats new section ids so part 1's ticks stay on part 1, and set tonight's `data-start` (the clock starts afresh) |
+
+Outside facts checked: 2026-12-26, https://support.claude.com/en/articles/12512198-how-to-create-custom-skills, https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude, https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them

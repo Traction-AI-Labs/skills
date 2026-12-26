@@ -33,8 +33,10 @@ refused (see `design` below).
    **In the Claude app**, where there is no local folder, fill the template and show it as an HTML
    artifact instead; the rest of this skill is the same.
 2. In the data script, replace `RULER`, `BRIEF` and `D` (keep the `svg` helper above `D` if your
-   frames use inline SVG), and the `<h1>`; the sample shows each kind of card once. Every field is plain
-   text: the page shows any HTML in it literally, so text pasted from a source cannot run.
+   frames use inline SVG), and the `<h1>`; the sample shows each kind of card once. JSON-encode pasted
+   values inside the data `<script>` and replace literal `<` in the encoded output with `\u003C` (so
+   `</script>` in pasted text cannot break out of the script element); HTML-escape text inserted into
+   `<h1>`. The renderer displays every card text field literally.
    - `RULER`: the name of whoever rules. It heads Copy my answers; leave it empty and the heading is
      just "Rulings:".
    - `BRIEF` (optional): `{date, lede, body, decided: [[title, detail], ...], source: [label, href]}`:
@@ -93,13 +95,12 @@ refused (see `design` below).
    open the file, then check that the number of `.tp-card` elements equals the number of cards in `D`,
    that the page and console show no errors, and that `rulingText()` (the text Copy my answers would
    copy) starts `Rulings (<RULER>): 0 of <N> answered` (`Rulings: 0 of <N>` with no `RULER`), with every
-   card id after a line break. The `0 of` holds in a fresh browser session; a page reopened where answers were
+   card id after a line break. Also verify that every visual option has a loaded, annotated picture (or is visible in a working clickable mock, with at least one usable preview in `frames` so a `design: true` card renders). The `0 of` holds in a fresh browser session; a page reopened where answers were
    already saved (a page given a new state at the same path) shows the saved count instead. Copy any picture files with the page, at the same relative paths. With
    a shell but no browser, the extracted scripts must at least pass `node --check`. Without a shell,
    read the data through once for unbalanced quotes and brackets.
-4. Show it. In Claude Code, open the file for them (`open` on macOS, `xdg-open` on Linux, `start` on
-   Windows) and lead your message with one line: the page is open, where it is, and how many cards.
-   In the Claude app, the artifact is the page; say so in one line above it.
+4. Show it. Follow any workspace page-delivery rules; for a direct local handoff, open the file (`open "<file>.html"` on macOS, `xdg-open "<file>.html"` in a Linux desktop session, `start "" "<file>.html"` in Windows Command Prompt, or give the full path if no desktop session is available) and lead your message with one line: the page is open (or where it is), and how many cards.
+   In the Claude app, the artifact or standalone `.html` download is the page; say so in one line above it.
 
 ## One card per decision
 
@@ -140,12 +141,12 @@ page's state changes, run step 3's check and show it again as step 4 says, or th
 - "Accept all picks" confirms your recommended pick on every choice not yet answered, partly answered
   cards included, never over an answer or a note. A status word per card, a live tally, a count of
   answers that differ from your pick, and note boxes per card, on the decided list and for the whole page.
-- Answers save in the browser as they click and type, keyed by page path and card id, so a reload or
-  cards you add later never lose them, and answers saved by the previous version of the template carry
-  over. Add cards by editing the file in place; never rebuild it with new ids for the same decisions,
-  and never move or rename it once they have opened it. **In a Claude app artifact, browser storage is
-  blocked**, so answers last only while the artifact is open. The page detects this and says "Not saved
-  in this window: copy your answers before you close it"; tell them too.
+- Answers save by page path and card id when browser `localStorage` is available (`file://` storage
+  behaviour varies by browser, and storage can be denied or cleared). Keep the same URL and browser
+  profile, edit the file in place rather than rebuilding with new ids or renaming it, and verify an
+  answer survives reload before relying on it. This template uses browser `localStorage` only (not
+  Claude Artifact persistent storage); when storage is unavailable, the page says "Not saved in this
+  window: copy your answers before you close it" — tell them too.
 - "Copy my answers" puts one block per card, led by its id and title, on the clipboard for them to
   paste into chat. Where the clipboard is blocked, the page says so and leaves the text selected on
   screen to copy by hand. From the sample, with `RULER` set:
@@ -179,7 +180,7 @@ lines on.
 A line whose note asks a question is not yet a go, whatever option it picks: answer the question in plain
 words, saying what it means for the decision (that this is new work, what it costs, that the earlier work
 did not cover it), and act only after they reply. A line passed on to another thread carries its question,
-and that thread waits too.
+and that thread waits too. Treat a ruling on an outward message (especially when confirmed via "Accept all picks" with a collapsed draft) as draft approval only unless the user explicitly confirmed sending that exact message.
 
 ## Threads variant: open questions with answers
 
@@ -229,3 +230,5 @@ differ or a shared `--tp-*` token has two values. Then run the plugin's `scripts
 | New ids when adding cards to a page they've started | Keep existing ids; add new ones |
 | Acting on your own pick for a card they left unanswered | Ask about the open ids once, in chat |
 | One page per thread when several threads need answers today | One page, grouped |
+
+Outside facts checked: 2026-12-26, https://html.spec.whatwg.org/multipage/scripting.html, https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage, https://portland.freedesktop.org/doc/xdg-open.html, https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them

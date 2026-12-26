@@ -25,7 +25,7 @@ Output:
 4. **Outside judge.** Something other than the model's or the user's opinion: a holdout set, a back-test against history, a live A/B test, a customer's actual reply, a metric moving, a script that checks the output. Prefer one the model can run itself for immediate feedback.
 5. **Rewritten prompt.** In a fenced block, ready to paste or to run.
 
-Then ask whether to run the rewritten version now or tweak it first. Don't start the deep version unasked if it is much larger than the original request.
+Run the rewritten task if the user already asked you to run it and it stays within the authorised scope. Ask before starting a materially larger version, and follow existing approval rules.
 
 ## Altitude: ask for the outcome, not the artefact
 
@@ -66,3 +66,5 @@ Every mode needs the model to have a computer and real data: connectors, files, 
 - Deeper, not bigger. Cut scope that doesn't sharpen the answer.
 - Keep the user's existing constraints, house rules and voice. A depth pass doesn't override them.
 - Keep the pass short: a few bullets per section, not an essay.
+
+Outside facts checked: 2026-12-26, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6
